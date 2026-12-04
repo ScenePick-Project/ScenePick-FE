@@ -11,6 +11,7 @@ import {
   type PasswordChangeValues,
 } from "@features/user/passwordChangeSchema.ts";
 import type { BaseResponse } from "@shared/baseResponse.ts";
+import { OAuthConnections } from "@features/user/components/OAuthConnections.tsx";
 
 export default function AccountSettingsPage() {
   const [error, setError] = useState("");
@@ -80,6 +81,7 @@ export default function AccountSettingsPage() {
         ← 마이페이지
       </Link>
       <h1 className="mb-6 mt-4 text-2xl font-bold">계정 설정</h1>
+      <OAuthConnections />
       <h2 className="mb-2 text-lg font-semibold">비밀번호 변경</h2>
       <p className="mb-6 text-sm text-gray-600">
         변경 후 다시 로그인해주세요. 다른 기기의 로그인도 순차적으로 종료됩니다.

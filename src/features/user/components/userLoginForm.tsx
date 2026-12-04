@@ -49,6 +49,13 @@ const userSignupForm = () => {
 
   return (
     <>
+      {searchParams.get("oauth") === "failed" && (
+        <p role="alert" className="mb-4 text-sm text-red-600">
+          {searchParams.get("reason") === "email_in_use"
+            ? "같은 이메일의 계정이 이미 있습니다. 기존 계정으로 로그인한 뒤 계정 설정에서 소셜 계정을 연결해주세요."
+            : "소셜 로그인하지 못했습니다. 다시 시도하거나 기존 계정으로 로그인해주세요."}
+        </p>
+      )}
       {searchParams.get("passwordChanged") === "1" && (
         <p role="status" className="mb-4 text-sm text-green-700">
           비밀번호가 변경되었습니다. 새 비밀번호로 로그인해주세요.
