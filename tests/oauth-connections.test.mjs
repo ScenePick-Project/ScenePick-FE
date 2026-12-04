@@ -92,6 +92,12 @@ test("callback displays safe success, conflict and unknown-failure messages", ()
   const html = view({}, {}, "oauth=failed&reason=untrusted-secret");
   assert.match(html, /인증이 취소되었거나/);
   assert.doesNotMatch(html, /untrusted-secret/);
+  for (const reason of ["__proto__", "constructor", "toString"]) {
+    assert.match(
+      view({}, {}, `oauth=failed&reason=${reason}`),
+      /인증이 취소되었거나/,
+    );
+  }
 });
 
 test("transport only requests own connection status and starts selected provider without a user ID", async () => {

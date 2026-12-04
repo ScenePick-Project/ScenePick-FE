@@ -24,6 +24,10 @@ const errors: Record<string, string> = {
 
 export function OAuthConnections() {
   const [params] = useSearchParams();
+  const reason = params.get("reason") ?? "";
+  const failureMessage = Object.hasOwn(errors, reason)
+    ? errors[reason]
+    : "인증이 취소되었거나 연결하지 못했습니다. 다시 시도해주세요.";
   const connections = useQuery({
     queryKey: ["user", "oauth-connections"],
     queryFn: getOAuthConnections,
@@ -54,8 +58,7 @@ export function OAuthConnections() {
       )}
       {params.get("oauth") === "failed" && (
         <p role="alert" className="mb-4 text-sm text-red-600">
-          {errors[params.get("reason") ?? ""] ??
-            "인증이 취소되었거나 연결하지 못했습니다. 다시 시도해주세요."}
+          {failureMessage}
         </p>
       )}
       {connections.isPending && (
