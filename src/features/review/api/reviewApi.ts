@@ -72,3 +72,12 @@ export const toggleReviewLike = (reviewId: number) => {
     url: `/reviews/${reviewId}/like`,
   });
 };
+
+export type ReviewReportReason = "SPOILER" | "INAPPROPRIATE" | "ADVERTISEMENT";
+
+export const reportReview = (reviewId: number, reason: ReviewReportReason) =>
+  request<{ reportId: number }>({
+    method: "POST",
+    url: `/reviews/${reviewId}/reports`,
+    body: { reason },
+  });
