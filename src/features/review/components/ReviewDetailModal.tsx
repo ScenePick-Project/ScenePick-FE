@@ -1,3 +1,4 @@
+import { ReviewReportAction } from "@features/review/components/ReviewReportAction.tsx";
 import { useEffect, useRef, useState } from "react";
 import { UserAvatarFallback } from "@components/common/UserAvatarFallback.tsx";
 import { Modal } from "@components/ui/Modal.tsx";
@@ -21,23 +22,13 @@ interface ReviewDetailModalProps {
   onClose: () => void;
 }
 
-const REPORT_REASON_LIST = [
-  "스포일러 포함",
-  "부적절한 내용",
-  "광고/홍보성",
-] as const;
-
 export const ReviewDetailModal = ({
   reviewId,
   open,
   onClose,
 }: ReviewDetailModalProps) => {
   const [isPlayingClip, setIsPlayingClip] = useState(false);
-  const [isReportMenuOpen, setIsReportMenuOpen] = useState(false);
   const [isTrackPreviewPlaying, setIsTrackPreviewPlaying] = useState(false);
-  const [selectedReportReason, setSelectedReportReason] = useState<
-    (typeof REPORT_REASON_LIST)[number] | null
-  >(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { data: currentUser } = useCurrentUser(open);
   const { data: review, isLoading, isError } = useReviewDetail(
@@ -52,7 +43,6 @@ export const ReviewDetailModal = ({
   useEffect(() => {
     if (!open) {
       setIsPlayingClip(false);
-      setIsReportMenuOpen(false);
       setIsTrackPreviewPlaying(false);
       audioRef.current?.pause();
       if (audioRef.current) {
@@ -63,9 +53,7 @@ export const ReviewDetailModal = ({
 
   useEffect(() => {
     setIsPlayingClip(false);
-    setIsReportMenuOpen(false);
     setIsTrackPreviewPlaying(false);
-    setSelectedReportReason(null);
     audioRef.current?.pause();
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
@@ -404,54 +392,7 @@ export const ReviewDetailModal = ({
                             <span>{isDeleting ? "삭제 중..." : "삭제하기"}</span>
                           </button>
                         ) : (
-                          <div className="relative">
-                            {isReportMenuOpen && (
-                              <div className="absolute bottom-full right-0 z-10 mb-3 w-48 rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-[0_22px_45px_rgba(15,23,42,0.16)] backdrop-blur-xl">
-                                {REPORT_REASON_LIST.map((reason) => (
-                                  <button
-                                    key={reason}
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedReportReason(reason);
-                                      setIsReportMenuOpen(false);
-                                    }}
-                                    className={`flex w-full rounded-xl px-3 py-3 text-left text-sm transition ${
-                                      selectedReportReason === reason
-                                        ? "bg-primary/10 font-semibold text-primary"
-                                        : "text-slate-600 hover:bg-slate-50"
-                                    }`}
-                                  >
-                                    {reason}
-                                  </button>
-                                ))}
-                              </div>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setIsReportMenuOpen((prev) => !prev)}
-                              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold text-slate-400 transition hover:bg-slate-100 hover:text-primary"
-                            >
-                              <svg
-                                viewBox="0 0 24 24"
-                                className="h-4 w-4 stroke-current"
-                                fill="none"
-                                strokeWidth="1.8"
-                                aria-hidden="true"
-                              >
-                                <path
-                                  d="m12 9 6.5 11.25h-13L12 9Zm0 0V4.75"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                                <path
-                                  d="M12 14.25v1.5m0 3h.008"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                              <span>신고하기</span>
-                            </button>
-                          </div>
+                          open && <ReviewReportAction key={review.reviewId} reviewId={review.reviewId} authorId={review.userId} />
                         )}
                       </div>
                     </div>
