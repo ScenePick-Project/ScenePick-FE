@@ -17,6 +17,7 @@ export const Tabs = ({ items, activeId, onChange }: TabsProps) => {
         return (
           <button
             key={tab.id}
+            aria-current={isActive ? "page" : undefined}
             type="button"
             onClick={() => onChange(tab.id)}
             className={`px-4 sm:px-6 py-4 text-sm font-bold transition-all relative
