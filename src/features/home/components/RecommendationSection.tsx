@@ -1,3 +1,4 @@
+import DailyPicks from "./DailyPicks";
 import { Button } from "@components/ui/Button.tsx";
 import { useHomeRecommendations } from "@features/home/hooks/useHomeRecommendations.ts";
 import PosterCard from "@features/home/components/PosterCard.tsx";
@@ -103,12 +104,16 @@ export default function RecommendationSection() {
   }
 
   return (
-    <section aria-labelledby="recommendations-title" className="min-w-0 py-8">
-      <h1 id="recommendations-title" className="text-2xl font-bold">
-        추천 작품
-      </h1>
-      <p className="mt-2 text-gray-600">다양한 작품을 랜덤으로 만나보세요</p>
-      <div className="mt-6">{content}</div>
-    </section>
+    <div className="min-w-0 space-y-8 py-6">
+      {recommendations.isSuccess && count > 0 && (
+        <DailyPicks contents={recommendations.data.contentList} />
+      )}
+      <section aria-labelledby="recommendations-title">
+        <h2 id="recommendations-title" className="text-2xl font-extrabold">
+          추천 작품
+        </h2>
+        <div className="mt-4">{content}</div>
+      </section>
+    </div>
   );
 }

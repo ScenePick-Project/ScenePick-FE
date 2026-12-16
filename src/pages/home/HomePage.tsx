@@ -1,5 +1,33 @@
+import { useSearchParams } from "react-router-dom";
+import { Tabs } from "@components/ui/Tabs.tsx";
 import RecommendationSection from "@features/home/components/RecommendationSection.tsx";
+import ReviewFeed from "@features/home/components/ReviewFeed.tsx";
+import Trending from "@features/home/components/Trending.tsx";
+
+const tabs = [
+  { id: "recommendations", label: "추천", component: RecommendationSection },
+  { id: "trending", label: "트렌딩", component: Trending },
+  { id: "reviews", label: "리뷰 피드", component: ReviewFeed },
+];
 
 export default function HomePage() {
-  return <RecommendationSection />;
+  const [params, setParams] = useSearchParams();
+  const { id: activeId, component: Section } =
+    tabs.find((tab) => tab.id === params.get("tab")) ?? tabs[0];
+
+  return (
+    <>
+      <Tabs
+        items={tabs}
+        activeId={activeId}
+        onChange={(id) => {
+          const next = new URLSearchParams(params);
+          if (id !== "recommendations") next.set("tab", id);
+          else next.delete("tab");
+          setParams(next);
+        }}
+      />
+      <Section />
+    </>
+  );
 }
