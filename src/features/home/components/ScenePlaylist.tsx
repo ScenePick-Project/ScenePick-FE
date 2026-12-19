@@ -38,7 +38,7 @@ export default function ScenePlaylist() {
   );
   return (
     <section className="py-6 sm:py-8">
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 sm:mb-7">
+      <header className="mb-5 space-y-1 sm:mb-6 sm:space-y-2">
         <h1 className="flex items-center gap-3 font-sans text-[28px] font-black leading-tight tracking-[-0.045em] text-slate-950 sm:text-4xl">
           Scene Playlist
           <svg
