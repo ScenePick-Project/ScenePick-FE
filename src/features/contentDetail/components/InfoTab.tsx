@@ -23,15 +23,10 @@ export const InfoTab = ({
   if (isTv && !season) {
     return <div className="py-10 text-gray-400">시즌을 선택하세요.</div>;
   }
-  const synopsis = isTv ? season?.overview : content.synopsis;
-
+  const synopsis = season?.overview?.trim() || content.synopsis?.trim();
   return (
-    <div className="space-y-8">
-      <section>
-        <p className="text-sm text-slate-600 leading-8 whitespace-pre-wrap">
-          {synopsis || "등록된 줄거리가 없습니다."}
-        </p>
-      </section>
-    </div>
+    <p className="max-w-[78ch] whitespace-pre-line break-keep text-[15px] leading-8 text-slate-700 [overflow-wrap:anywhere] sm:text-base sm:leading-8">
+      {synopsis || "등록된 줄거리가 없습니다."}
+    </p>
   );
 };
