@@ -1,6 +1,6 @@
 import { ContentChat } from "@features/chat/ContentChat.tsx";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { ContentHeader } from "@features/contentDetail/components/ContentHeader.tsx";
 import { ContentTabs } from "@features/contentDetail/components/ContentTabs.tsx";
 import {
@@ -13,11 +13,18 @@ import { useCurrentUser } from "@features/user/hooks/useUser.ts";
 const ContentDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const contentId = Number(id);
+  const { hash } = useLocation();
   const user = useCurrentUser();
   const { data: content, isLoading: isContentLoading } =
     useContentBasic(contentId);
   const { data: seasonData, isLoading: isSeasonLoading } =
     useContentSeasons(contentId);
+
+  useEffect(() => {
+    if (content?.contentId && hash === "#content-chat") {
+      document.getElementById("content-chat")?.scrollIntoView();
+    }
+  }, [content?.contentId, hash]);
 
   const seasons = useMemo(
     () => sortSeasons(seasonData ?? content?.seasonList),
