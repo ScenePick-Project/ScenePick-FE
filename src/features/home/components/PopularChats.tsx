@@ -13,8 +13,7 @@ import { getChatMessages } from "@features/chat/chatApi";
 import { useHomeRecommendations } from "../hooks/useHomeRecommendations";
 
 const minute = 60000;
-const barsPerHour = 3;
-const barDuration = (60 * minute) / barsPerHour;
+const barCount = 72;
 
 async function getActivity(contentId: number) {
   const { items, hasNext } = await getChatMessages(contentId);
@@ -25,17 +24,20 @@ async function getActivity(contentId: number) {
         /Z$|[+-]\d\d:\d\d$/.test(createdAt) ? createdAt : createdAt + "+09:00",
       ),
     )
-    .filter((time) => time > now - 1440 * minute && time <= now + minute);
+    .filter((time) => time <= now + minute);
   if (!times.length) return null;
-  const activity = Array<number>(24 * barsPerHour).fill(0);
+  const latest = Math.max(...times);
+  const span = latest - Math.min(...times);
+  const barDuration = Math.max(minute, Math.ceil(span / (barCount - 1)));
+  const activity = Array<number>(barCount).fill(0);
   for (const time of times) {
-    const barsAgo = Math.max(0, Math.floor((now - time) / barDuration));
-    activity[activity.length - 1 - barsAgo]++;
+    const barsAgo = Math.floor((latest - time) / barDuration);
+    activity[barCount - 1 - barsAgo]++;
   }
   return {
     activity,
     count: times.length,
-    latest: Math.max(...times),
+    latest,
     capped: hasNext && times.length === items.length,
   };
 }
@@ -48,12 +50,11 @@ const filters = { ALL: "전체", MOVIE: "영화", TV: "드라마" } as const;
 
 function ActivityWave({ activity }: { activity: number[] }) {
   const peak = Math.max(1, ...activity);
-  const lastHour = activity.slice(-barsPerHour).reduce((sum, n) => sum + n, 0);
   return (
     <span
       role="img"
-      aria-label={`최근 24시간 대화량, 최근 한 시간 메시지 ${lastHour}개`}
-      title="20분 단위 메시지 수 · 오른쪽이 최신"
+      aria-label="메시지 시간대별 대화량"
+      title="시간대별 메시지 수 · 오른쪽이 최신"
       className="flex h-7 w-full items-center gap-px lg:gap-[2px]"
     >
       {activity.map((count, i) => (
@@ -86,7 +87,9 @@ function RoomLink({
       ? "방금"
       : age < 60
         ? age + "분 전"
-        : Math.floor(age / 60) + "시간 전";
+        : age < 1440
+          ? Math.floor(age / 60) + "시간 전"
+          : Math.floor(age / 1440) + "일 전";
   const live = age < 5;
   const poster = content.posterImageUrl && !failed;
   const number = (
@@ -240,7 +243,7 @@ export default function PopularChats() {
   const titles = home.data?.contentList.slice(0, 10) ?? [];
   const queries = useQueries({
     queries: titles.map(({ contentId }) => ({
-      queryKey: ["home", "chat-activity", contentId, barDuration],
+      queryKey: ["home", "chat-activity", contentId, "latest-page"],
       queryFn: () => getActivity(contentId),
       retry: false,
       refetchInterval: minute,
@@ -263,18 +266,13 @@ export default function PopularChats() {
   const featuredCount = Math.min(3, visible.length);
   return (
     <section className="space-y-6 py-7">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-2.5 text-3xl font-extrabold tracking-tight text-slate-950">
-            <span aria-hidden="true" className="text-[28px]">
-              🔥
-            </span>
-            인기 씬톡
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            최근 24시간 동안 추천작에 올라온 메시지가 많은 순서예요.
-          </p>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="flex items-center gap-2.5 text-3xl font-extrabold tracking-tight text-slate-950">
+          <span aria-hidden="true" className="text-[28px]">
+            🔥
+          </span>
+          인기 씬톡
+        </h1>
         <div
           role="group"
           aria-label="작품 유형"
@@ -371,8 +369,8 @@ export default function PopularChats() {
               className="mx-auto mb-4 text-slate-400"
               size={36}
             />
-            최근 24시간 동안 {filter === "ALL" ? "추천작" : filters[filter]}에
-            새 대화가 없어요.
+            {filter === "ALL" ? "추천작" : filters[filter]}에 아직 대화가
+            없어요.
           </div>
         )
       )}
