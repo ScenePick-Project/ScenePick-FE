@@ -1,6 +1,6 @@
 import { ReviewReportAction } from "@features/review/components/ReviewReportAction.tsx";
 import { useEffect, useRef, useState } from "react";
-import { UserAvatarFallback } from "@components/common/UserAvatarFallback.tsx";
+import { ReviewAuthor } from "./ReviewAuthor";
 import { Modal } from "@components/ui/Modal.tsx";
 import { useCurrentUser } from "@features/user/hooks/useUser.ts";
 import {
@@ -11,7 +11,6 @@ import {
 } from "@features/review/hooks/useReview.ts";
 import {
   formatReviewClipRange,
-  formatReviewDate,
   getYoutubeEmbedUrl,
   getYoutubeThumbnailUrl,
 } from "@features/review/utils/reviewFormat.ts";
@@ -31,10 +30,11 @@ export const ReviewDetailModal = ({
   const [isTrackPreviewPlaying, setIsTrackPreviewPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { data: currentUser } = useCurrentUser(open);
-  const { data: review, isLoading, isError } = useReviewDetail(
-    reviewId,
-    open && reviewId != null,
-  );
+  const {
+    data: review,
+    isLoading,
+    isError,
+  } = useReviewDetail(reviewId, open && reviewId != null);
   const { mutateAsync: deleteReviewMutate, isPending: isDeleting } =
     useDeleteReview();
   const { mutateAsync: toggleReviewLikeMutate, isPending: isTogglingLike } =
@@ -68,8 +68,12 @@ export const ReviewDetailModal = ({
     review?.endTime,
     isPlayingClip,
   );
-  const youtubeThumbnailUrl = getYoutubeThumbnailUrl(review?.youtubeId);
-  const isOwnReview = !!currentUser?.userId && currentUser.userId === review?.userId;
+  const youtubeThumbnailUrl = getYoutubeThumbnailUrl(
+    review?.youtubeId,
+    "hqdefault",
+  );
+  const isOwnReview =
+    !!currentUser?.userId && currentUser.userId === review?.userId;
   const { data: attachedTrack } = useReviewTrack(review?.trackId);
 
   const handleTrackPreviewToggle = async () => {
@@ -122,15 +126,14 @@ export const ReviewDetailModal = ({
     <Modal
       open={open}
       onClose={onClose}
-      className="max-h-[calc(100vh-5.5rem)] max-w-[980px] rounded-[36px] border border-white/70 bg-[linear-gradient(180deg,#f8fbff_0%,#f6f7fb_45%,#ffffff_100%)] shadow-[0_40px_120px_rgba(15,23,42,0.3)] overscroll-contain"
+      ariaLabel="리뷰 상세"
+      className="max-h-[calc(100vh-5.5rem)] max-w-2xl overscroll-contain rounded-3xl bg-white shadow-xl"
     >
       <div className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -left-16 top-24 h-56 w-56 rounded-full bg-sky-200/30 blur-3xl" />
-        <div className="pointer-events-none absolute -right-12 top-20 h-64 w-64 rounded-full bg-violet-200/30 blur-3xl" />
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-6 top-6 z-30 flex h-12 w-12 items-center justify-center rounded-full border border-white/60 bg-white/70 text-2xl leading-none text-slate-700 shadow-[0_14px_30px_rgba(15,23,42,0.12)] backdrop-blur-xl transition hover:bg-white"
+          className="absolute right-4 top-5 z-30 grid size-10 place-items-center rounded-full bg-slate-100 text-2xl text-slate-600 transition hover:bg-slate-200"
           aria-label="닫기"
         >
           ×
@@ -151,7 +154,7 @@ export const ReviewDetailModal = ({
         {!isLoading && !isError && review && (
           <div className="relative">
             {review.youtubeId && (
-              <div className="relative aspect-[16/6.4] overflow-hidden bg-slate-950">
+              <div className="relative aspect-video overflow-hidden bg-slate-950">
                 {isPlayingClip && youtubeEmbedUrl ? (
                   <iframe
                     src={youtubeEmbedUrl}
@@ -182,7 +185,7 @@ export const ReviewDetailModal = ({
                   </button>
                 )}
 
-                {clipLabel && (
+                {!isPlayingClip && clipLabel && (
                   <div className="absolute bottom-6 left-6 z-10 rounded-full border border-white/50 bg-white/92 px-5 py-2.5 text-base font-black text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.18)] backdrop-blur">
                     {clipLabel}
                   </div>
@@ -192,38 +195,19 @@ export const ReviewDetailModal = ({
 
             <div className="relative px-5 py-5 sm:px-7 sm:py-6">
               <div className="space-y-6">
-                <div className="flex min-w-0 items-center gap-4">
-                  <UserAvatarFallback className="h-16 w-16 shrink-0 border border-slate-200/80 bg-white shadow-sm" />
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <h2 className="truncate text-[26px] font-black tracking-[-0.03em] text-slate-900">
-                        {review.userId}
-                      </h2>
-                      <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-600">
-                        팔로잉
-                      </span>
-                    </div>
-                    <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                      <span className="px-1 py-0 font-medium text-slate-400">
-                        {formatReviewDate(review.createdAt)}
-                      </span>
-                    </div>
-                  </div>
+                <div className="pr-12">
+                  <ReviewAuthor review={review} />
                 </div>
-
-                <div className="rounded-[30px] border border-slate-200/80 bg-[linear-gradient(180deg,#ffffff_0%,#fbfdff_100%)] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
-                  <p className="mb-3 text-sm font-semibold text-violet-600" aria-label={review.rating == null ? "별점 0.0점 / 5점, 미평가" : `별점 ${review.rating.toFixed(1)}점 / 5점`}>
-                    ★ {(review.rating ?? 0).toFixed(1)}
-                  </p>
-                  <p className="whitespace-pre-wrap break-words text-[18px] leading-[1.9rem] tracking-[-0.02em] text-slate-800">
+                <div>
+                  <p className="whitespace-pre-wrap break-words text-base leading-8 text-slate-800">
                     {review.reviewBody}
                   </p>
                 </div>
 
                 {review.trackId && (
-                  <section className="rounded-[32px] border border-slate-200 bg-[linear-gradient(135deg,#f8fafc_0%,#ffffff_55%,#eef2ff_100%)] p-6 shadow-[0_18px_38px_rgba(15,23,42,0.06)]">
+                  <section className="rounded-2xl bg-slate-50 p-4 sm:p-5">
                     <p className="text-[11px] font-black uppercase tracking-[0.18em] text-primary">
-                      Attached Track
+                      연결된 음악
                     </p>
                     {attachedTrack?.previewUrl && (
                       <audio
@@ -325,7 +309,8 @@ export const ReviewDetailModal = ({
                           </div>
                         )}
                         <p className="line-clamp-2 text-[22px] font-black text-slate-900">
-                          {attachedTrack?.trackName ?? `Track ${review.trackId}`}
+                          {attachedTrack?.trackName ??
+                            `Track ${review.trackId}`}
                         </p>
                         <p className="mt-1 text-[15px] text-slate-500">
                           {attachedTrack?.artistName ?? "연결된 음악"}
@@ -335,69 +320,75 @@ export const ReviewDetailModal = ({
                   </section>
                 )}
 
-                  <div className="rounded-[28px] border border-slate-200/80 bg-[linear-gradient(180deg,rgba(248,250,252,0.9)_0%,rgba(255,255,255,0.96)_100%)] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:p-5">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex flex-wrap items-center gap-4">
+                <div className="rounded-[28px] border border-slate-200/80 bg-[linear-gradient(180deg,rgba(248,250,252,0.9)_0%,rgba(255,255,255,0.96)_100%)] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:p-5">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-wrap items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={handleToggleReviewLike}
+                        disabled={isTogglingLike}
+                        aria-pressed={review.isLikedByCurrentUser}
+                        aria-label={
+                          review.isLikedByCurrentUser
+                            ? "리뷰 좋아요 취소"
+                            : "리뷰 좋아요"
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-rose-500 shadow-sm transition ${
+                          review.isLikedByCurrentUser
+                            ? "border-rose-300 bg-rose-50"
+                            : "border-rose-200 bg-white"
+                        } disabled:cursor-not-allowed disabled:opacity-50`}
+                      >
+                        <span className="text-lg leading-none">♥</span>
+                        <span className="text-[24px] font-black leading-none">
+                          {review.likeCount}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-500 shadow-sm transition hover:border-slate-400 hover:text-slate-700"
+                        aria-label="저장하기"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="h-5 w-5 stroke-current"
+                          fill="none"
+                          strokeWidth="1.8"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M7 4.75h10A1.25 1.25 0 0 1 18.25 6v13.34a.4.4 0 0 1-.64.32L12 15.4l-5.61 4.26a.4.4 0 0 1-.64-.32V6A1.25 1.25 0 0 1 7 4.75Z"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+
+                    <div className="flex justify-end">
+                      {isOwnReview ? (
                         <button
                           type="button"
-                          onClick={handleToggleReviewLike}
-                          disabled={isTogglingLike}
-                          aria-pressed={review.isLikedByCurrentUser}
-                          aria-label={
-                            review.isLikedByCurrentUser
-                              ? "리뷰 좋아요 취소"
-                              : "리뷰 좋아요"
-                          }
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-rose-500 shadow-sm transition ${
-                            review.isLikedByCurrentUser
-                              ? "border-rose-300 bg-rose-50"
-                              : "border-rose-200 bg-white"
-                          } disabled:cursor-not-allowed disabled:opacity-50`}
+                          onClick={handleDeleteReview}
+                          disabled={isDeleting}
+                          className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold text-red-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <span className="text-lg leading-none">♥</span>
-                          <span className="text-[24px] font-black leading-none">
-                            {review.likeCount}
-                          </span>
+                          <span>{isDeleting ? "삭제 중..." : "삭제하기"}</span>
                         </button>
-
-                        <button
-                          type="button"
-                          className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-500 shadow-sm transition hover:border-slate-400 hover:text-slate-700"
-                          aria-label="저장하기"
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            className="h-5 w-5 stroke-current"
-                            fill="none"
-                            strokeWidth="1.8"
-                            aria-hidden="true"
-                          >
-                            <path
-                              d="M7 4.75h10A1.25 1.25 0 0 1 18.25 6v13.34a.4.4 0 0 1-.64.32L12 15.4l-5.61 4.26a.4.4 0 0 1-.64-.32V6A1.25 1.25 0 0 1 7 4.75Z"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-
-                      <div className="flex justify-end">
-                        {isOwnReview ? (
-                          <button
-                            type="button"
-                            onClick={handleDeleteReview}
-                            disabled={isDeleting}
-                            className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold text-red-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <span>{isDeleting ? "삭제 중..." : "삭제하기"}</span>
-                          </button>
-                        ) : (
-                          open && <ReviewReportAction key={review.reviewId} reviewId={review.reviewId} authorId={review.userId} />
-                        )}
-                      </div>
+                      ) : (
+                        open && (
+                          <ReviewReportAction
+                            key={review.reviewId}
+                            reviewId={review.reviewId}
+                            authorId={review.userId}
+                          />
+                        )
+                      )}
                     </div>
                   </div>
                 </div>
+              </div>
             </div>
           </div>
         )}
