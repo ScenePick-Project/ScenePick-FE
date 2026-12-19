@@ -20,6 +20,15 @@ import { verifyChatIdentity } from "./chatApi";
 import { messageLength, validateBody, type ChatConnection } from "./chatModel";
 import { useContentChat } from "./useContentChat";
 
+const quickEmoji = [
+  ["🔥", "불꽃"],
+  ["❤️", "하트"],
+  ["😂", "웃음"],
+  ["😭", "눈물"],
+  ["😮", "놀람"],
+  ["👏", "박수"],
+] as const;
+
 const connectionLabels: Record<ChatConnection, string> = {
   connecting: "연결 중",
   syncing: "대화 불러오는 중",
@@ -135,6 +144,22 @@ function ChatRoom({
     setAuthOpen(false);
   }
 
+  function addEmoji(emoji: string) {
+    const input = textarea.current;
+    if (!input || composing.current) return;
+    const { selectionStart, selectionEnd } = input;
+    const next =
+      draft.slice(0, selectionStart) + emoji + draft.slice(selectionEnd);
+    if (messageLength(next) > 500) {
+      setInputError("메시지는 500자까지 보낼 수 있어요.");
+      return;
+    }
+    input.setRangeText(emoji, selectionStart, selectionEnd, "end");
+    setDraft(next);
+    setInputError(null);
+    input.focus({ preventScroll: true });
+  }
+
   async function send() {
     const error = validateBody(draft);
     if (error) {
@@ -204,9 +229,9 @@ function ChatRoom({
     <section
       id="content-chat"
       aria-label="작품 채팅"
-      className="min-w-0 scroll-mt-24 lg:flex"
+      className="flex min-w-0 scroll-mt-24"
     >
-      <div className="min-w-0 overflow-hidden rounded-3xl border border-[#e4dfec] bg-white shadow-[0_16px_28px_rgba(46,28,73,0.06)] lg:flex lg:flex-1 lg:flex-col">
+      <div className="flex min-h-[clamp(480px,76svh,680px)] min-w-0 flex-1 flex-col overflow-hidden rounded-3xl border border-[#e4dfec] bg-white shadow-[0_16px_28px_rgba(46,28,73,0.06)] lg:min-h-[clamp(520px,72svh,720px)]">
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 pb-4 pt-6 sm:px-6">
           <h2
             className="text-base font-bold tracking-tight text-slate-900"
@@ -225,14 +250,8 @@ function ChatRoom({
             {connectionLabels[chat.connection]}
           </span>
         </header>
-        <div className="mx-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-[#eee7f8] bg-[#f7f4fc] px-4 py-3 text-xs sm:mx-5">
-          <span className="text-[#80639f]">함께 이야기해요</span>
-          <span className="font-medium text-[#5d467c]">
-            가장 오래 남은 장면은?
-          </span>
-        </div>
 
-        <div className="relative lg:min-h-[180px] lg:flex-1">
+        <div className="relative min-h-[180px] flex-1">
           <div
             ref={list}
             tabIndex={0}
@@ -247,7 +266,7 @@ function ChatRoom({
                 60;
               if (atBottom.current) setUnread(false);
             }}
-            className="h-[280px] overflow-y-auto overscroll-contain bg-white px-4 py-6 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-400 sm:h-[300px] sm:px-5 lg:absolute lg:inset-0 lg:h-full"
+            className="absolute inset-0 overflow-y-auto overscroll-contain bg-white px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-400 sm:px-5"
           >
             {chat.hasOlder && (
               <div className="mb-6 text-center">
@@ -299,7 +318,7 @@ function ChatRoom({
                   </p>
                 </div>
               )}
-            <ol className="space-y-5">
+            <ol className="space-y-3">
               {chat.messages.map((message, index) => {
                 const own = message.userId === userId;
                 const day = message.createdAt.slice(0, 10);
@@ -336,11 +355,17 @@ function ChatRoom({
                         <p className="mb-1.5 truncate text-xs font-medium text-slate-500">
                           {own ? "나" : message.nickname}
                         </p>
-                        <p
-                          className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-left text-sm leading-6 [overflow-wrap:anywhere] ${own ? "rounded-tr-md bg-[#eae2f8] text-[#60477f]" : "rounded-tl-md bg-[#f5f4f7] text-[#56505e]"}`}
-                        >
-                          {message.body}
-                        </p>
+                        {quickEmoji.some(
+                          ([emoji]) => emoji === message.body.trim(),
+                        ) ? (
+                          <p className="text-4xl">{message.body}</p>
+                        ) : (
+                          <p
+                            className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-left text-sm leading-5 [overflow-wrap:anywhere] ${own ? "rounded-tr-md bg-[#eae2f8] text-[#60477f]" : "rounded-tl-md bg-[#f5f4f7] text-[#56505e]"}`}
+                          >
+                            {message.body}
+                          </p>
+                        )}
                         <time
                           dateTime={message.createdAt}
                           className="mt-1.5 block text-[10px] text-slate-400"
@@ -398,6 +423,30 @@ function ChatRoom({
               void send();
             }}
           >
+            <div
+              role="group"
+              aria-label="빠른 이모지"
+              className="mb-2 flex items-center justify-between gap-1"
+            >
+              {quickEmoji.map(([emoji, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={label + " 이모지 추가"}
+                  title={label + " 이모지 추가"}
+                  disabled={checkingUser || chat.sending}
+                  onClick={() => addEmoji(emoji)}
+                  className="grid h-9 min-w-0 flex-1 place-items-center rounded-full bg-slate-50 text-lg leading-none ring-1 ring-inset ring-slate-100 transition-colors hover:bg-orange-50 hover:ring-orange-200 focus-visible:ring-2 focus-visible:ring-orange-400 disabled:opacity-50"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="motion-safe:transition-transform motion-safe:hover:scale-125"
+                  >
+                    {emoji}
+                  </span>
+                </button>
+              ))}
+            </div>
             <label htmlFor="chat-message" className="sr-only">
               메시지
             </label>
