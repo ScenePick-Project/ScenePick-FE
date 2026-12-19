@@ -67,12 +67,6 @@ export default function Navbar() {
             >
               드라마
             </Link>
-            <Link
-              to="/ost"
-              className="text-gray-600 hover:text-blue-600 font-semibold transition-colors"
-            >
-              OST
-            </Link>
             {/* ADMIN일 때만 관리자 메뉴 노출 */}
             {isAdmin && (
               <Link

@@ -7,15 +7,19 @@ import { useHomeRecommendations } from "./useHomeRecommendations";
 const BATCH_SIZE = 4;
 const PER_TITLE = 3;
 
-export function useReviewFeed(sortBy: ReviewSortBy) {
+export function useReviewFeed(
+  sortBy: ReviewSortBy,
+  batchSize = BATCH_SIZE,
+  perTitle = PER_TITLE,
+) {
   const recommendations = useHomeRecommendations();
-  const [limit, setLimit] = useState(BATCH_SIZE);
+  const [limit, setLimit] = useState(batchSize);
   const titles = recommendations.data?.contentList ?? [];
   const visible = titles.slice(0, limit);
   const queries = useQueries({
     queries: visible.map(({ contentId }) => ({
-      queryKey: ["reviews", contentId, "feed", sortBy, PER_TITLE],
-      queryFn: () => getReviewList(contentId, { size: PER_TITLE, sortBy }),
+      queryKey: ["reviews", contentId, "feed", sortBy, perTitle],
+      queryFn: () => getReviewList(contentId, { size: perTitle, sortBy }),
       staleTime: 60000,
       retry: false,
       refetchOnWindowFocus: false,
@@ -48,9 +52,9 @@ export function useReviewFeed(sortBy: ReviewSortBy) {
       failed.forEach((query) => void query.refetch());
     },
     hasMore: limit < titles.length,
-    loadMore: () => setLimit((count) => count + BATCH_SIZE),
+    loadMore: () => setLimit((count) => count + batchSize),
     refresh: () => {
-      setLimit(BATCH_SIZE);
+      setLimit(batchSize);
       void recommendations.refetch();
     },
   };

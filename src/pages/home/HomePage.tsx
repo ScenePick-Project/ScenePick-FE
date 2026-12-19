@@ -3,11 +3,13 @@ import { Tabs } from "@components/ui/Tabs.tsx";
 import RecommendationSection from "@features/home/components/RecommendationSection.tsx";
 import ReviewFeed from "@features/home/components/ReviewFeed.tsx";
 import Trending from "@features/home/components/Trending.tsx";
+import ScenePlaylist from "@features/home/components/ScenePlaylist.tsx";
 
 const tabs = [
   { id: "recommendations", label: "추천", component: RecommendationSection },
   { id: "trending", label: "트렌딩", component: Trending },
   { id: "reviews", label: "리뷰 피드", component: ReviewFeed },
+  { id: "playlist", label: "플레이리스트", component: ScenePlaylist },
 ];
 
 export default function HomePage() {
@@ -19,6 +21,7 @@ export default function HomePage() {
     <>
       <Tabs
         items={tabs}
+        fillMobile
         activeId={activeId}
         onChange={(id) => {
           const next = new URLSearchParams(params);
