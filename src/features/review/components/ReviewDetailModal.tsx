@@ -13,6 +13,7 @@ import {
   formatReviewClipRange,
   getYoutubeEmbedUrl,
   getYoutubeThumbnailUrl,
+  getYoutubeWatchUrl,
 } from "@features/review/utils/reviewFormat.ts";
 
 interface ReviewDetailModalProps {
@@ -26,7 +27,8 @@ export const ReviewDetailModal = ({
   open,
   onClose,
 }: ReviewDetailModalProps) => {
-  const [isPlayingClip, setIsPlayingClip] = useState(false);
+  const [clipAttempt, setClipAttempt] = useState(0);
+  const isPlayingClip = clipAttempt > 0;
   const [isTrackPreviewPlaying, setIsTrackPreviewPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { data: currentUser } = useCurrentUser(open);
@@ -42,7 +44,7 @@ export const ReviewDetailModal = ({
 
   useEffect(() => {
     if (!open) {
-      setIsPlayingClip(false);
+      setClipAttempt(0);
       setIsTrackPreviewPlaying(false);
       audioRef.current?.pause();
       if (audioRef.current) {
@@ -52,7 +54,7 @@ export const ReviewDetailModal = ({
   }, [open]);
 
   useEffect(() => {
-    setIsPlayingClip(false);
+    setClipAttempt(0);
     setIsTrackPreviewPlaying(false);
     audioRef.current?.pause();
     if (audioRef.current) {
@@ -67,6 +69,10 @@ export const ReviewDetailModal = ({
     review?.startTime,
     review?.endTime,
     isPlayingClip,
+  );
+  const youtubeWatchUrl = getYoutubeWatchUrl(
+    review?.youtubeId,
+    review?.startTime,
   );
   const youtubeThumbnailUrl = getYoutubeThumbnailUrl(
     review?.youtubeId,
@@ -157,6 +163,7 @@ export const ReviewDetailModal = ({
               <div className="relative aspect-video overflow-hidden bg-slate-950">
                 {isPlayingClip && youtubeEmbedUrl ? (
                   <iframe
+                    key={clipAttempt}
                     src={youtubeEmbedUrl}
                     title={`review-clip-${review.reviewId}`}
                     className="h-full w-full"
@@ -177,7 +184,10 @@ export const ReviewDetailModal = ({
                 {!isPlayingClip && (
                   <button
                     type="button"
-                    onClick={() => setIsPlayingClip(true)}
+                    onClick={() => {
+                      audioRef.current?.pause();
+                      setClipAttempt(1);
+                    }}
                     className="absolute left-1/2 top-1/2 z-10 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/12 text-4xl text-white shadow-[0_20px_50px_rgba(15,23,42,0.3)] backdrop-blur-md transition hover:scale-[1.03] hover:bg-white/18"
                     aria-label="모달 안에서 클립 재생"
                   >
@@ -193,6 +203,26 @@ export const ReviewDetailModal = ({
               </div>
             )}
 
+            {isPlayingClip && youtubeWatchUrl && (
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-neutral-100 px-5 py-2 text-xs font-semibold text-neutral-700 sm:px-7">
+                <button
+                  type="button"
+                  className="py-2 hover:underline"
+                  onClick={() => setClipAttempt((attempt) => attempt + 1)}
+                >
+                  구간 다시 재생
+                </button>
+                <a
+                  href={youtubeWatchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-2 hover:underline"
+                  onClick={() => setClipAttempt(0)}
+                >
+                  YouTube에서 보기 <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            )}
             <div className="relative px-5 py-5 sm:px-7 sm:py-6">
               <div className="space-y-6">
                 <div className="pr-12">
