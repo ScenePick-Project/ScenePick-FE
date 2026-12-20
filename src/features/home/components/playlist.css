@@ -1,8 +1,22 @@
-.scene-light {
+.scene-collection {
   background:
-    radial-gradient(ellipse at 15% 15%, #ac86ff55, transparent 56%),
-    radial-gradient(ellipse at 100% 45%, #a496f32b, transparent 60%),
-    linear-gradient(165deg, #17132626 15%, #12111ef5 92%);
+    radial-gradient(ellipse 80% 580px at 12% 0%, #ede8ff, transparent),
+    linear-gradient(#f6f7ff, #fbfbfe);
+}
+.scene-light {
+  background: linear-gradient(
+    180deg,
+    #0a081b88,
+    #13102270 26%,
+    #18152bee 62%,
+    #12101f 81%
+  );
+}
+@media (max-width: 639px) {
+  .scene-collection {
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+  }
 }
 .scene-player button {
   display: grid;
@@ -121,5 +135,11 @@
   }
   to {
     transform: scaleY(1.25);
+  }
+}
+
+@media (max-width: 767px) {
+  .scene-light {
+    background: linear-gradient(180deg, #0a081b88, #12101fbb 42%, #12101f 82%);
   }
 }

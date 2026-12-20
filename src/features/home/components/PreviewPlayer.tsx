@@ -9,6 +9,7 @@ import {
 } from "react-icons/io5";
 import type { ReviewTrackDto } from "@features/review/types/reviewTypes";
 import type { usePreview } from "../hooks/usePreview";
+import { featureForPoster } from "@features/contentDetail/utils/presentation";
 import "./playlist.css";
 
 export function Artwork({
@@ -64,6 +65,7 @@ export function PreviewPlayer({
   }, [audio, preview]);
   if (!current) return null;
   const { content, track } = current;
+  const backdrop = featureForPoster(content.posterImageUrl)?.backdrop;
   const progress = duration ? (time / duration) * 100 : 0;
   return (
     <section
@@ -77,9 +79,18 @@ export function PreviewPlayer({
           className="absolute inset-0 -z-20 size-full scale-125 object-cover opacity-50 blur-3xl"
         />
       )}
-      <div className="absolute inset-0 -z-10 scene-light" />
-      <div className="mb-5 flex items-center justify-between gap-2 text-xs font-bold text-white/90">
-        <span className="flex shrink-0 items-center gap-2 text-[10px] tracking-[.18em] text-violet-200 sm:text-[11px]">
+      {backdrop && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 -z-10 h-[82%] bg-cover bg-center"
+          style={{
+            backgroundImage: `url(https://image.tmdb.org/t/p/w1280/${backdrop}.jpg)`,
+          }}
+        />
+      )}
+      <div className="scene-light absolute inset-0 -z-10" />
+      <div className="mb-6 flex items-center justify-between gap-2 text-xs font-bold text-white/90">
+        <span className="flex shrink-0 items-center gap-2 text-[10px] tracking-[.18em] text-white sm:text-[11px]">
           <span
             className="scene-bars"
             data-playing={playing}
@@ -94,25 +105,25 @@ export function PreviewPlayer({
           {playing ? "NOW PLAYING" : "PREVIEW"}
         </span>
         <Link
-          className="flex min-w-0 max-w-[48%] items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-inset ring-white/10 transition hover:bg-white/20"
+          className="flex min-w-0 max-w-[48%] items-center gap-1 rounded-full bg-black/25 px-3 py-1.5 ring-1 ring-inset ring-white/25 backdrop-blur-md transition hover:bg-white/20"
           to={`/content/${content.contentId}`}
         >
           <span className="truncate">{content.title}</span>
           <FiArrowUpRight className="shrink-0" />
         </Link>
       </div>
-      <div className="flex items-center gap-4 md:my-7 md:block">
-        <div className="relative w-[39%] max-w-44 shrink-0 md:mx-auto md:w-[92%] md:max-w-[330px]">
+      <div className="flex items-center gap-4 md:mb-6 md:mt-20 md:block lg:mt-24">
+        <div className="relative w-[39%] max-w-44 shrink-0 md:mx-auto md:w-[90%] md:max-w-[288px]">
           <div
             className="scene-disc"
             data-playing={playing}
             aria-hidden="true"
           />
-          <div className="relative aspect-square w-[70%] overflow-hidden rounded-md shadow-[0_14px_30px_#0007] ring-1 ring-white/15 md:rounded-lg">
+          <div className="relative aspect-square w-[70%] overflow-hidden rounded-lg shadow-[0_14px_30px_#0009] ring-1 ring-white/20 md:rounded-xl">
             <Artwork key={current.id} track={track} large />
           </div>
         </div>
-        <div aria-live="polite" className="min-w-0 md:mt-7 md:text-center">
+        <div aria-live="polite" className="min-w-0 md:mt-6 md:text-center">
           <h2
             title={track?.trackName}
             className="line-clamp-2 break-words text-lg font-extrabold leading-tight tracking-tight sm:text-xl lg:text-2xl"
@@ -186,7 +197,7 @@ export function PreviewPlayer({
           <IoPlaySkipBack size={22} />
         </button>
         <button
-          className="size-12 bg-white text-slate-950 shadow-lg sm:size-14"
+          className="size-12 bg-white text-[#211c37] shadow-[0_0_24px_#b39aff40] sm:size-14"
           aria-label={playing ? "일시정지" : "미리듣기 재생"}
           onClick={() => toggle(current)}
         >

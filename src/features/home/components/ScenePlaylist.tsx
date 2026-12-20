@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiSearch, FiMessageSquare } from "react-icons/fi";
+import { FiSearch, FiMessageSquare, FiArrowUpRight } from "react-icons/fi";
 import { IoPause, IoPlay } from "react-icons/io5";
 import { Artwork, PreviewPlayer } from "./PreviewPlayer";
 import { usePreview, type Song } from "../hooks/usePreview";
@@ -37,32 +37,36 @@ export default function ScenePlaylist() {
     ),
   );
   return (
-    <section className="py-6 sm:py-8 md:grid md:grid-cols-[39%_minmax(0,1fr)] md:items-start md:gap-x-6 lg:grid-cols-[36%_minmax(0,1fr)] lg:gap-x-9 xl:gap-x-12">
-      <header className="mb-5 space-y-1 sm:mb-6 sm:space-y-2">
-        <div className="flex items-center gap-3">
-          <h1 className="font-sans text-[28px] font-black leading-tight tracking-[-0.045em] text-slate-950 lg:text-4xl">
-            Scene Playlist
-          </h1>
-          {!loading && list.length > 0 && (
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold tabular-nums text-violet-700">
-              <svg
-                viewBox="0 0 42 32"
-                className="w-4 text-violet-500"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d="M3 14v4M9 9v14M15 3v26M21 11v10M27 6v20M33 10v12M39 14v4" />
-              </svg>
-              {visible.length}곡
-            </span>
-          )}
+    <section className="scene-collection my-4 rounded-3xl py-4 sm:my-6 sm:p-5 md:grid md:grid-cols-[40%_minmax(0,1fr)] md:items-start md:gap-x-5 lg:grid-cols-[36%_minmax(0,1fr)] lg:gap-x-7 lg:p-7">
+      <header className="mb-5 flex items-center gap-3 px-2 sm:mb-6 sm:px-0 md:col-span-full md:row-start-1 md:pr-64 lg:gap-4 lg:pr-80">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-400 via-violet-600 to-indigo-700 text-white shadow-lg shadow-violet-300/40 sm:size-14">
+          <svg
+            viewBox="0 0 42 32"
+            className="w-6 sm:w-7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 14v4M9 9v14M15 3v26M21 11v10M27 6v20M33 10v12M39 14v4" />
+          </svg>
+        </span>
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-sans text-2xl font-black leading-tight tracking-[-0.045em] text-slate-950 sm:text-[32px]">
+              Scene Playlist
+            </h1>
+            {!loading && list.length > 0 && (
+              <span className="shrink-0 text-xs font-bold tabular-nums text-violet-700 sm:text-sm">
+                {visible.length}곡
+              </span>
+            )}
+          </div>
+          <p className="mt-1 break-keep text-xs text-slate-600 sm:text-sm">
+            인기 리뷰에 담긴 영화와 드라마 음악을 미리 들어보세요.
+          </p>
         </div>
-        <p className="text-xs text-slate-500 sm:text-sm">
-          인기 리뷰에 담긴 영화와 드라마 음악을 미리 들어보세요.
-        </p>
       </header>
       {error && (
         <div
@@ -97,7 +101,7 @@ export default function ScenePlaylist() {
       {!loading && list.length > 0 && (
         <>
           <PreviewPlayer player={player} />
-          <label className="mb-3 mt-5 flex w-full min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-500 focus-within:ring-2 focus-within:ring-violet-400 md:col-start-2 md:row-start-1 md:mb-6 md:mt-0 md:max-w-72 md:self-center md:justify-self-end">
+          <label className="mb-3 mt-5 flex w-full min-w-0 items-center gap-2 rounded-full border border-violet-100 bg-white/90 px-4 py-3 text-sm text-slate-500 shadow-sm focus-within:ring-2 focus-within:ring-violet-400 md:col-start-2 md:row-start-1 md:mb-6 md:mt-0 md:max-w-56 md:self-center md:justify-self-end lg:max-w-72">
             <FiSearch size={16} className="shrink-0" />
             <input
               type="search"
@@ -117,7 +121,10 @@ export default function ScenePlaylist() {
                 검색 결과가 없어요.
               </p>
             )}
-            <ol aria-label="수록곡" className="space-y-0.5">
+            <ol
+              aria-label="수록곡"
+              className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-900/5 shadow-[0_12px_36px_-22px_#30255230] sm:rounded-3xl"
+            >
               {visible.map((song, index) => {
                 const { id, track, content, reviewId } = song;
                 const active = player.current?.id === id;
@@ -127,9 +134,9 @@ export default function ScenePlaylist() {
                   <li
                     key={id}
                     aria-current={active ? "true" : undefined}
-                    className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-1 rounded-xl px-2 py-2.5 transition-colors hover:bg-slate-50 aria-[current=true]:bg-violet-50 sm:flex sm:gap-3 sm:px-3"
+                    className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-1 border-b border-slate-100 px-2 py-3 transition-colors last:border-0 hover:bg-slate-50 aria-[current=true]:bg-gradient-to-r aria-[current=true]:from-violet-100 aria-[current=true]:to-indigo-50 sm:flex sm:gap-3 sm:px-3 xl:px-5"
                   >
-                    <span className="hidden w-6 shrink-0 text-center text-xs font-semibold tabular-nums text-slate-500 sm:block">
+                    <span className="hidden w-6 shrink-0 text-center text-xs font-semibold tabular-nums text-slate-500 lg:block">
                       {active ? (
                         <span
                           className="scene-bars text-violet-700"
@@ -182,9 +189,13 @@ export default function ScenePlaylist() {
                     <Link
                       to={`/content/${content.contentId}`}
                       title={content.title}
-                      className="col-start-1 row-start-2 ml-[60px] truncate text-xs font-semibold text-slate-500 hover:text-violet-700 hover:underline sm:ml-0 sm:max-w-[24%] sm:text-[13px]"
+                      className="col-start-1 row-start-2 ml-[60px] flex min-w-0 items-center gap-1 text-xs font-medium text-slate-500 hover:text-violet-700 sm:ml-0 sm:max-w-[25%] xl:text-[13px]"
                     >
-                      {content.title}
+                      <span className="truncate">{content.title}</span>
+                      <FiArrowUpRight
+                        className="shrink-0 opacity-70"
+                        aria-hidden="true"
+                      />
                     </Link>
                     <button
                       title="리뷰 보기"
@@ -201,7 +212,7 @@ export default function ScenePlaylist() {
                       <button
                         aria-label={title + (playing ? " 일시정지" : " 재생")}
                         onClick={() => player.toggle(song)}
-                        className={`row-span-2 row-start-1 col-start-3 grid size-9 shrink-0 place-items-center rounded-full transition-colors ${active ? "bg-violet-600 text-white shadow-sm" : "text-slate-600 hover:bg-violet-100 hover:text-violet-700"}`}
+                        className={`row-span-2 row-start-1 col-start-3 grid size-9 shrink-0 place-items-center rounded-full transition-colors ${active ? "bg-violet-600 text-white shadow-md shadow-violet-200" : "text-slate-600 hover:bg-violet-100 hover:text-violet-700"}`}
                       >
                         {playing ? <IoPause /> : <IoPlay className="ml-0.5" />}
                       </button>
