@@ -33,7 +33,7 @@ export function Artwork({
       onError={() => setBroken(url)}
     />
   ) : (
-    <span className="grid size-full place-items-center bg-indigo-100 text-primary">
+    <span className="grid size-full place-items-center bg-neutral-100 text-neutral-500">
       <FiMusic size={24} />
     </span>
   );
@@ -70,19 +70,19 @@ export function PreviewPlayer({
   return (
     <section
       aria-label="미리듣기 플레이어"
-      className="scene-player relative isolate overflow-clip rounded-3xl bg-[#161420] p-5 text-white shadow-[0_14px_36px_-18px_#20143685] md:sticky md:top-20 md:p-6 xl:p-8"
+      className="scene-player relative isolate overflow-clip rounded-[20px] bg-neutral-900 p-5 text-white md:sticky md:top-20 md:p-6 xl:p-8"
     >
       {track?.artworkUrl100 && (
         <img
           src={track.artworkUrl100}
           alt=""
-          className="absolute inset-0 -z-20 size-full scale-125 object-cover opacity-50 blur-3xl"
+          className="absolute inset-0 -z-20 size-full scale-125 object-cover opacity-50 blur-3xl grayscale"
         />
       )}
       {backdrop && (
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 -z-10 h-[82%] bg-cover bg-center"
+          className="absolute inset-x-0 top-0 -z-10 h-[82%] bg-cover bg-center grayscale"
           style={{
             backgroundImage: `url(https://image.tmdb.org/t/p/w1280/${backdrop}.jpg)`,
           }}
@@ -105,21 +105,21 @@ export function PreviewPlayer({
           {playing ? "NOW PLAYING" : "PREVIEW"}
         </span>
         <Link
-          className="flex min-w-0 max-w-[48%] items-center gap-1 rounded-full bg-black/25 px-3 py-1.5 ring-1 ring-inset ring-white/25 backdrop-blur-md transition hover:bg-white/20"
+          className="flex min-w-0 max-w-[48%] items-center gap-1 py-1.5 text-white/90 transition hover:text-white hover:underline"
           to={`/content/${content.contentId}`}
         >
           <span className="truncate">{content.title}</span>
           <FiArrowUpRight className="shrink-0" />
         </Link>
       </div>
-      <div className="flex items-center gap-4 md:mb-6 md:mt-20 md:block lg:mt-24">
-        <div className="relative w-[39%] max-w-44 shrink-0 md:mx-auto md:w-[90%] md:max-w-[288px]">
+      <div className="flex items-center gap-4 md:mb-6 md:mt-12 md:block lg:mt-16">
+        <div className="relative w-[39%] max-w-44 shrink-0 md:mx-auto md:w-[90%] md:max-w-[310px]">
           <div
             className="scene-disc"
             data-playing={playing}
             aria-hidden="true"
           />
-          <div className="relative aspect-square w-[70%] overflow-hidden rounded-lg shadow-[0_14px_30px_#0009] ring-1 ring-white/20 md:rounded-xl">
+          <div className="relative aspect-square w-[70%] overflow-hidden rounded-md shadow-[0_14px_32px_#0008] ring-1 ring-white/15 md:rounded-lg">
             <Artwork key={current.id} track={track} large />
           </div>
         </div>
@@ -164,7 +164,7 @@ export function PreviewPlayer({
         aria-valuetext={clock(time)}
         className="scene-seek mt-4 w-full md:mt-0"
         style={{
-          backgroundImage: `linear-gradient(to right,#d6bcff ${progress}%,#ffffff40 ${progress}%)`,
+          backgroundImage: `linear-gradient(to right,white ${progress}%,#ffffff40 ${progress}%)`,
         }}
         min={0}
         max={duration}
@@ -197,7 +197,7 @@ export function PreviewPlayer({
           <IoPlaySkipBack size={22} />
         </button>
         <button
-          className="size-12 bg-white text-[#211c37] shadow-[0_0_24px_#b39aff40] sm:size-14"
+          className="size-12 bg-white text-neutral-950 sm:size-14"
           aria-label={playing ? "일시정지" : "미리듣기 재생"}
           onClick={() => toggle(current)}
         >

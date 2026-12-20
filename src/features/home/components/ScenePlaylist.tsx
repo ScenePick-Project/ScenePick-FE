@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiSearch, FiMessageSquare, FiArrowUpRight } from "react-icons/fi";
+import { FiSearch, FiMessageSquare } from "react-icons/fi";
 import { IoPause, IoPlay } from "react-icons/io5";
 import { Artwork, PreviewPlayer } from "./PreviewPlayer";
 import { usePreview, type Song } from "../hooks/usePreview";
@@ -37,36 +37,21 @@ export default function ScenePlaylist() {
     ),
   );
   return (
-    <section className="scene-collection my-4 rounded-3xl py-4 sm:my-6 sm:p-5 md:grid md:grid-cols-[40%_minmax(0,1fr)] md:items-start md:gap-x-5 lg:grid-cols-[36%_minmax(0,1fr)] lg:gap-x-7 lg:p-7">
-      <header className="mb-5 flex items-center gap-3 px-2 sm:mb-6 sm:px-0 md:col-span-full md:row-start-1 md:pr-64 lg:gap-4 lg:pr-80">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-400 via-violet-600 to-indigo-700 text-white shadow-lg shadow-violet-300/40 sm:size-14">
-          <svg
-            viewBox="0 0 42 32"
-            className="w-6 sm:w-7"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M3 14v4M9 9v14M15 3v26M21 11v10M27 6v20M33 10v12M39 14v4" />
-          </svg>
-        </span>
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="font-sans text-2xl font-black leading-tight tracking-[-0.045em] text-slate-950 sm:text-[32px]">
-              Scene Playlist
-            </h1>
-            {!loading && list.length > 0 && (
-              <span className="shrink-0 text-xs font-bold tabular-nums text-violet-700 sm:text-sm">
-                {visible.length}곡
-              </span>
-            )}
-          </div>
-          <p className="mt-1 break-keep text-xs text-slate-600 sm:text-sm">
-            인기 리뷰에 담긴 영화와 드라마 음악을 미리 들어보세요.
-          </p>
+    <section className="py-6 sm:py-8 md:grid md:grid-cols-[40%_minmax(0,1fr)] md:items-start md:gap-x-5 lg:grid-cols-[36%_minmax(0,1fr)] lg:gap-x-9 xl:gap-x-12">
+      <header className="mb-5 sm:mb-7 md:col-span-full md:row-start-1 md:pr-64 lg:pr-80">
+        <div className="flex items-center gap-3.5">
+          <h1 className="font-sans text-[28px] font-bold leading-tight tracking-[-0.05em] text-neutral-950 sm:text-4xl">
+            Scene Playlist
+          </h1>
+          {!loading && list.length > 0 && (
+            <span className="mt-1 shrink-0 border-l border-neutral-300 pl-3.5 text-sm font-medium leading-none tabular-nums text-neutral-500">
+              {visible.length}곡
+            </span>
+          )}
         </div>
+        <p className="mt-1.5 break-keep text-xs text-neutral-500 sm:text-sm">
+          인기 리뷰에 담긴 영화와 드라마 음악을 미리 들어보세요.
+        </p>
       </header>
       {error && (
         <div
@@ -101,7 +86,7 @@ export default function ScenePlaylist() {
       {!loading && list.length > 0 && (
         <>
           <PreviewPlayer player={player} />
-          <label className="mb-3 mt-5 flex w-full min-w-0 items-center gap-2 rounded-full border border-violet-100 bg-white/90 px-4 py-3 text-sm text-slate-500 shadow-sm focus-within:ring-2 focus-within:ring-violet-400 md:col-start-2 md:row-start-1 md:mb-6 md:mt-0 md:max-w-56 md:self-center md:justify-self-end lg:max-w-72">
+          <label className="mb-3 mt-5 flex w-full min-w-0 items-center gap-2 rounded-full bg-neutral-100 px-4 py-3 text-sm text-neutral-500 transition-colors focus-within:bg-white focus-within:ring-1 focus-within:ring-neutral-500 md:col-start-2 md:row-start-1 md:mb-7 md:mt-0 md:max-w-56 md:self-center md:justify-self-end lg:max-w-72">
             <FiSearch size={16} className="shrink-0" />
             <input
               type="search"
@@ -109,22 +94,19 @@ export default function ScenePlaylist() {
               placeholder="곡, 아티스트, 작품 검색"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full min-w-0 bg-transparent text-slate-900 outline-none placeholder:text-slate-500"
+              className="w-full min-w-0 bg-transparent text-neutral-900 outline-none placeholder:text-neutral-500"
             />
           </label>
           <div className={player.current ? "min-w-0" : "col-span-full min-w-0"}>
             {!visible.length && (
               <p
                 role="status"
-                className="py-10 text-center text-sm text-slate-500"
+                className="py-10 text-center text-sm text-neutral-500"
               >
                 검색 결과가 없어요.
               </p>
             )}
-            <ol
-              aria-label="수록곡"
-              className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-900/5 shadow-[0_12px_36px_-22px_#30255230] sm:rounded-3xl"
-            >
+            <ol aria-label="수록곡" className="space-y-0.5">
               {visible.map((song, index) => {
                 const { id, track, content, reviewId } = song;
                 const active = player.current?.id === id;
@@ -134,12 +116,12 @@ export default function ScenePlaylist() {
                   <li
                     key={id}
                     aria-current={active ? "true" : undefined}
-                    className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-1 border-b border-slate-100 px-2 py-3 transition-colors last:border-0 hover:bg-slate-50 aria-[current=true]:bg-gradient-to-r aria-[current=true]:from-violet-100 aria-[current=true]:to-indigo-50 sm:flex sm:gap-3 sm:px-3 xl:px-5"
+                    className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-1 rounded-xl px-2 py-2.5 transition-colors hover:bg-neutral-50 aria-[current=true]:bg-neutral-100 sm:flex sm:gap-3 sm:px-3 xl:px-4"
                   >
-                    <span className="hidden w-6 shrink-0 text-center text-xs font-semibold tabular-nums text-slate-500 lg:block">
+                    <span className="hidden w-6 shrink-0 text-center text-xs font-semibold tabular-nums text-neutral-500 lg:block">
                       {active ? (
                         <span
-                          className="scene-bars text-violet-700"
+                          className="scene-bars text-neutral-950"
                           data-playing={playing}
                           aria-hidden="true"
                         >
@@ -177,11 +159,11 @@ export default function ScenePlaylist() {
                       <span className="min-w-0">
                         <span
                           title={title}
-                          className={`block truncate text-[15px] font-extrabold tracking-tight ${active ? "text-violet-700" : "text-slate-900"}`}
+                          className={`block truncate text-[15px] tracking-tight ${active ? "font-extrabold text-black" : "font-semibold text-neutral-900"}`}
                         >
                           {title}
                         </span>
-                        <span className="mt-0.5 block truncate text-xs text-slate-500 sm:text-[13px]">
+                        <span className="mt-0.5 block truncate text-xs text-neutral-500 sm:text-[13px]">
                           {track?.artistName}
                         </span>
                       </span>
@@ -189,13 +171,9 @@ export default function ScenePlaylist() {
                     <Link
                       to={`/content/${content.contentId}`}
                       title={content.title}
-                      className="col-start-1 row-start-2 ml-[60px] flex min-w-0 items-center gap-1 text-xs font-medium text-slate-500 hover:text-violet-700 sm:ml-0 sm:max-w-[25%] xl:text-[13px]"
+                      className="col-start-1 row-start-2 ml-[60px] flex min-w-0 items-center gap-1 text-xs font-medium text-neutral-500 hover:text-neutral-950 hover:underline sm:ml-0 sm:max-w-[25%] xl:text-[13px]"
                     >
                       <span className="truncate">{content.title}</span>
-                      <FiArrowUpRight
-                        className="shrink-0 opacity-70"
-                        aria-hidden="true"
-                      />
                     </Link>
                     <button
                       title="리뷰 보기"
@@ -204,7 +182,7 @@ export default function ScenePlaylist() {
                         player.audio.current?.pause();
                         setReviewId(reviewId);
                       }}
-                      className="row-span-2 row-start-1 col-start-2 grid size-9 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-white hover:text-violet-700"
+                      className="row-span-2 row-start-1 col-start-2 grid size-9 shrink-0 place-items-center rounded-full text-neutral-500 hover:bg-white hover:text-neutral-950"
                     >
                       <FiMessageSquare size={16} />
                     </button>
@@ -212,12 +190,12 @@ export default function ScenePlaylist() {
                       <button
                         aria-label={title + (playing ? " 일시정지" : " 재생")}
                         onClick={() => player.toggle(song)}
-                        className={`row-span-2 row-start-1 col-start-3 grid size-9 shrink-0 place-items-center rounded-full transition-colors ${active ? "bg-violet-600 text-white shadow-md shadow-violet-200" : "text-slate-600 hover:bg-violet-100 hover:text-violet-700"}`}
+                        className={`row-span-2 row-start-1 col-start-3 grid size-9 shrink-0 place-items-center rounded-full transition-colors ${active ? "bg-neutral-950 text-white" : "text-neutral-600 hover:bg-neutral-200 hover:text-neutral-950"}`}
                       >
                         {playing ? <IoPause /> : <IoPlay className="ml-0.5" />}
                       </button>
                     ) : (
-                      <span className="row-span-2 row-start-1 col-start-3 text-xs text-slate-500">
+                      <span className="row-span-2 row-start-1 col-start-3 text-xs text-neutral-500">
                         미리듣기 없음
                       </span>
                     )}
@@ -230,7 +208,7 @@ export default function ScenePlaylist() {
       )}
       {feed.hasMore && ids.length < 100 && !loading && (
         <button
-          className="mt-4 font-bold text-violet-700 md:col-start-2"
+          className="mt-4 font-bold text-neutral-950 md:col-start-2"
           onClick={feed.loadMore}
         >
           더 보기

@@ -1,22 +1,11 @@
-.scene-collection {
-  background:
-    radial-gradient(ellipse 80% 580px at 12% 0%, #ede8ff, transparent),
-    linear-gradient(#f6f7ff, #fbfbfe);
-}
 .scene-light {
   background: linear-gradient(
     180deg,
-    #0a081b88,
-    #13102270 26%,
-    #18152bee 62%,
-    #12101f 81%
+    #09090999,
+    #10101066 28%,
+    #141414eb 61%,
+    #141414 81%
   );
-}
-@media (max-width: 639px) {
-  .scene-collection {
-    margin-inline: -0.5rem;
-    padding-inline: 0.5rem;
-  }
 }
 .scene-player button {
   display: grid;
@@ -48,26 +37,26 @@
   background:
     radial-gradient(
       circle,
-      #17131f 3%,
-      #ded4ff 3.5% 22%,
-      #ab92ed 22% 27%,
-      #0c0b10 27% 30%,
+      #171717 3%,
+      #dedede 3.5% 22%,
+      #ababab 22% 27%,
+      #0c0c0c 27% 30%,
       transparent 30%
     ),
     repeating-radial-gradient(circle, #0000 0 2px, #ffffff1a 2px 3px),
     conic-gradient(
-      #101019,
-      #777381 13%,
-      #101019 22%,
-      #07070a 37%,
-      #383640 54%,
-      #0a0910 70%,
-      #655e77 84%,
-      #101019
+      #101010,
+      #777777 13%,
+      #101010 22%,
+      #070707 37%,
+      #383838 54%,
+      #0a0a0a 70%,
+      #656565 84%,
+      #101010
     );
   box-shadow:
     0 8px 18px #0005,
-    inset 0 0 0 2px #14131b;
+    inset 0 0 0 2px #141414;
 }
 .scene-seek {
   display: block;
@@ -140,6 +129,6 @@
 
 @media (max-width: 767px) {
   .scene-light {
-    background: linear-gradient(180deg, #0a081b88, #12101fbb 42%, #12101f 82%);
+    background: linear-gradient(180deg, #10101099, #141414bb 42%, #141414 82%);
   }
 }
