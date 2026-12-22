@@ -8,6 +8,13 @@ import type {
 } from "@features/user/types/userType.ts";
 import { request } from "@shared/request.ts";
 
+export const withdrawAccount = (dto: {
+  confirmation: string;
+  currentPassword?: string;
+}) => {
+  return request<void>({ method: "POST", url: "/user/withdrawal", body: dto });
+};
+
 export const changePassword = (dto: {
   currentPassword: string;
   newPassword: string;

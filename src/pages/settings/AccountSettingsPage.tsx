@@ -12,6 +12,7 @@ import {
 } from "@features/user/passwordChangeSchema.ts";
 import type { BaseResponse } from "@shared/baseResponse.ts";
 import { OAuthConnections } from "@features/user/components/OAuthConnections.tsx";
+import { AccountWithdrawal } from "@features/user/components/AccountWithdrawal.tsx";
 
 export default function AccountSettingsPage() {
   const [error, setError] = useState("");
@@ -200,6 +201,7 @@ export default function AccountSettingsPage() {
           </p>
         )}
       </form>
+      <AccountWithdrawal />
     </div>
   );
 }
