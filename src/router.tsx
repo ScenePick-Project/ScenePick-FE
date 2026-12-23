@@ -11,6 +11,7 @@ import MyPage from "@pages/mypage/MyPage.tsx";
 import MyCollectionPage from "@pages/mypage/MyCollectionPage.tsx";
 import MomentPage from "@pages/moment/MomentPage.tsx";
 import AccountSettingsPage from "@pages/settings/AccountSettingsPage.tsx";
+import NotificationSettingsPage from "@pages/settings/NotificationSettingsPage.tsx";
 
 export default function AppRouter() {
   return (
@@ -38,6 +39,10 @@ export default function AppRouter() {
           {/* 로그인이 필요한 페이지 */}
           <Route element={<RequireAuth />}>
             <Route path="/settings/account" element={<AccountSettingsPage />} />
+            <Route
+              path="/settings/notifications"
+              element={<NotificationSettingsPage />}
+            />
             <Route path="/mypage" element={<MyPage />} />
             <Route
               path="/mypage/reviews"

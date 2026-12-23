@@ -53,6 +53,10 @@ export const SettingsMenuModal = ({
           계정 설정
         </Button>
         <Button
+          onClick={() => {
+            onClose();
+            navigate("/settings/notifications");
+          }}
           variant={"ghost"}
           className="text-left px-5 py-4 text-gray-700 hover:bg-gray-50 transition-colors"
         >
