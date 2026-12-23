@@ -49,6 +49,11 @@ const userSignupForm = () => {
 
   return (
     <>
+      {searchParams.get("withdrawn") === "1" && (
+        <p role="status" className="mb-4 text-sm text-green-700">
+          회원 탈퇴가 완료되었습니다.
+        </p>
+      )}
       {searchParams.get("oauth") === "failed" && (
         <p role="alert" className="mb-4 text-sm text-red-600">
           {searchParams.get("reason") === "email_in_use"
