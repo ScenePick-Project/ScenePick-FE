@@ -1,8 +1,11 @@
 import { ContentChat } from "@features/chat/ContentChat.tsx";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useMemo, useState, useRef } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { ContentHeader } from "@features/contentDetail/components/ContentHeader.tsx";
-import { ContentTabs } from "@features/contentDetail/components/ContentTabs.tsx";
+import {
+  ContentTabs,
+  type TabId,
+} from "@features/contentDetail/components/ContentTabs.tsx";
 import {
   useContentBasic,
   useContentSeasons,
@@ -13,11 +16,20 @@ import { useCurrentUser } from "@features/user/hooks/useUser.ts";
 const ContentDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const contentId = Number(id);
+  const { hash } = useLocation();
   const user = useCurrentUser();
+  const [activeTab, setActiveTab] = useState<TabId>("info");
+  const details = useRef<HTMLElement>(null);
   const { data: content, isLoading: isContentLoading } =
     useContentBasic(contentId);
   const { data: seasonData, isLoading: isSeasonLoading } =
     useContentSeasons(contentId);
+
+  useEffect(() => {
+    if (content?.contentId && hash === "#content-chat") {
+      document.getElementById("content-chat")?.scrollIntoView();
+    }
+  }, [content?.contentId, hash]);
 
   const seasons = useMemo(
     () => sortSeasons(seasonData ?? content?.seasonList),
@@ -54,14 +66,11 @@ const ContentDetailPage = () => {
     seasons.find((season) => season.seasonNo === effectiveSeasonNo) ?? null;
 
   return (
-    <div className="animate-in fade-in duration-700 min-h-screen bg-[#f6f7fb] pt-24 pb-20">
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
+    <div className="animate-in fade-in duration-700 min-h-screen bg-[#f6f7fb] pt-6 pb-20">
+      <div className="mx-auto max-w-[1320px] px-2 sm:px-5">
         <div className="mb-5 flex items-center gap-2 text-xs text-slate-400">
-          <Link
-            to={isTv ? "/drama" : "/movie"}
-            className="transition hover:text-violet-600"
-          >
-            {isTv ? "드라마" : "영화"}
+          <Link to="/" className="transition hover:text-violet-600">
+            홈
           </Link>
           <span>/</span>
           <span className="truncate text-slate-600">
@@ -69,13 +78,18 @@ const ContentDetailPage = () => {
           </span>
         </div>
         <ContentHeader
+          onShowInfo={() => {
+            setActiveTab("info");
+            details.current?.focus({ preventScroll: true });
+            details.current?.scrollIntoView({ block: "start" });
+          }}
           action={
             content &&
             user.isSuccess &&
-            !!user.data.userId && (
+            !!user.data?.userId && (
               <Link
                 to={"/content/" + contentId + "/moments"}
-                className="inline-flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-xs font-bold text-slate-900 transition hover:bg-violet-100 focus-visible:ring-4 focus-visible:ring-violet-300"
+                className="inline-flex items-center gap-3 rounded-full bg-white/10 px-4 py-3 text-sm font-bold text-white ring-1 ring-inset ring-white/25 transition hover:bg-white/20 focus-visible:ring-4 focus-visible:ring-violet-300"
               >
                 내 모먼트 <span aria-hidden="true">↗</span>
               </Link>
@@ -96,8 +110,16 @@ const ContentDetailPage = () => {
           )}
         </ContentHeader>
 
-        <section className="mt-6 rounded-3xl border border-slate-200/80 bg-white px-5 pb-2 pt-3 sm:px-8">
+        <section
+          ref={details}
+          id="content-details"
+          tabIndex={-1}
+          aria-label="작품 상세 정보"
+          className="mt-5 scroll-mt-20 rounded-3xl border border-slate-200/80 bg-white px-4 pt-2 focus-visible:outline-indigo-400 sm:px-8"
+        >
           <ContentTabs
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
             contentId={contentId}
             content={content}
             seasons={seasons}

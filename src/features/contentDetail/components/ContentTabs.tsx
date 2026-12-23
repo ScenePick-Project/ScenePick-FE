@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { InfoTab } from "@features/contentDetail/components/InfoTab.tsx";
 import { Tabs } from "@components/ui/Tabs.tsx";
 import { CreditTab } from "@features/contentDetail/components/CreditTab.tsx";
@@ -16,9 +16,11 @@ const CONTENT_TABS = [
   { id: "review", label: "리뷰" },
 ] as const;
 
-type TabId = (typeof CONTENT_TABS)[number]["id"];
+export type TabId = (typeof CONTENT_TABS)[number]["id"];
 
 type ContentTabsProps = {
+  activeTab: TabId;
+  setActiveTab: (tab: TabId) => void;
   contentId: number;
   content?: ContentBasicDto;
   seasons: SeasonDto[];
@@ -30,6 +32,8 @@ type ContentTabsProps = {
 };
 
 export const ContentTabs = ({
+  activeTab,
+  setActiveTab,
   contentId,
   content,
   seasons,
@@ -39,7 +43,6 @@ export const ContentTabs = ({
   isTv,
   isSeasonLoading,
 }: ContentTabsProps) => {
-  const [activeTab, setActiveTab] = useState<TabId>("info");
   const visibleTabs = isTv
     ? CONTENT_TABS
     : CONTENT_TABS.filter((tab) => tab.id !== "episode");
@@ -48,17 +51,18 @@ export const ContentTabs = ({
     if (!isTv && activeTab === "episode") {
       setActiveTab("info");
     }
-  }, [activeTab, isTv]);
+  }, [activeTab, isTv, setActiveTab]);
 
   return (
     <div>
       <Tabs
         items={visibleTabs}
+        fillMobile
         activeId={activeTab}
         onChange={(id) => setActiveTab(id as TabId)}
       />
 
-      <div className="py-10">
+      <div className="py-6 sm:py-8">
         {activeTab === "info" && (
           <InfoTab
             content={content}

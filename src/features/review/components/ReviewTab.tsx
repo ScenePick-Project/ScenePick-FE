@@ -4,7 +4,15 @@ import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { verifyChatIdentity } from "@features/chat/chatApi.ts";
 import { Modal } from "@components/ui/Modal.tsx";
-import { UserAvatarFallback } from "@components/common/UserAvatarFallback.tsx";
+import { ReviewAuthor } from "./ReviewAuthor";
+import {
+  FiEdit3,
+  FiPlay,
+  FiEyeOff,
+  FiHeart,
+  FiMusic,
+  FiChevronRight,
+} from "react-icons/fi";
 import { Button } from "@components/ui/Button.tsx";
 import { ReviewCreateModal } from "@features/review/components/ReviewCreateModal.tsx";
 import { ReviewDetailModal } from "@features/review/components/ReviewDetailModal.tsx";
@@ -16,10 +24,7 @@ import type {
   ReviewDto,
   ReviewSortBy,
 } from "@features/review/types/reviewTypes.ts";
-import {
-  formatReviewDate,
-  getYoutubeThumbnailUrl,
-} from "@features/review/utils/reviewFormat.ts";
+import { getYoutubeThumbnailUrl } from "@features/review/utils/reviewFormat.ts";
 
 interface ReviewTabProps {
   contentId: number;
@@ -33,21 +38,6 @@ interface ReviewCardProps {
   onClick: (reviewId: number) => void;
 }
 
-interface ReviewTrackBadgeProps {
-  trackName: string;
-}
-
-const ReviewTrackBadge = ({ trackName }: ReviewTrackBadgeProps) => {
-  return (
-    <span className="inline-flex max-w-full items-center gap-2 rounded-xl bg-violet-50 px-3.5 py-2 text-sm font-semibold text-violet-600">
-      <span className="text-[15px] leading-none" aria-hidden="true">
-        ♪
-      </span>
-      <span className="truncate">{trackName}</span>
-    </span>
-  );
-};
-
 const ReviewCard = ({
   review,
   hideSpoilers,
@@ -55,100 +45,69 @@ const ReviewCard = ({
   onClick,
 }: ReviewCardProps) => {
   const thumbnailUrl = getYoutubeThumbnailUrl(review.youtubeId);
-  const isSpoilerHidden = review.isSpoiler && hideSpoilers;
-
+  const hidden = review.isSpoiler && hideSpoilers;
   return (
     <button
       type="button"
       onClick={() => onClick(review.reviewId)}
-      className="group relative flex h-full w-full self-start rounded-[30px] border border-slate-200/80 bg-white p-6 text-left shadow-[0_14px_32px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(15,23,42,0.08)]"
+      className="group flex min-w-0 flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-violet-300 hover:bg-violet-50/30 focus-visible:outline-violet-500 sm:p-6"
     >
-      <div className="relative flex min-h-[186px] w-full flex-col">
-        <div className="flex items-start gap-4">
-          <UserAvatarFallback className="mt-0.5 h-12 w-12 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 pr-24">
-              <span className="truncate text-[17px] font-extrabold text-slate-900">
-                {review.userId}
+      <ReviewAuthor review={review} />
+      {hidden ? (
+        <span className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-50 px-2 py-5 text-sm font-semibold text-slate-600">
+          <FiEyeOff aria-hidden="true" /> 스포일러 포함 · 리뷰 보기
+        </span>
+      ) : (
+        <span className="flex w-full items-start gap-4">
+          <span className="line-clamp-3 min-w-0 flex-1 whitespace-pre-line text-[15px] leading-7 text-slate-800 [overflow-wrap:anywhere]">
+            {review.isSpoiler && (
+              <span className="mr-2 text-xs font-bold text-orange-700">
+                스포일러
               </span>
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">
-                팔로잉
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-slate-500">
-              {formatReviewDate(review.createdAt)}
-            </p>
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            )}
+            {review.reviewBody}
+          </span>
+          {thumbnailUrl && (
+            <span className="relative grid aspect-video w-20 shrink-0 place-items-center overflow-hidden rounded-lg sm:w-28">
+              <img
+                src={thumbnailUrl}
+                alt="리뷰 장면"
+                className="absolute inset-0 size-full object-cover"
+              />
               <span
-                className="inline-flex items-center gap-1 rounded-lg bg-violet-50 px-2 py-1 text-xs font-bold tabular-nums text-violet-700"
-                aria-label={review.rating == null ? "별점 0.0점 / 5점, 미평가" : `별점 ${review.rating.toFixed(1)}점 / 5점`}
+                aria-hidden="true"
+                className="relative grid size-5 place-items-center rounded-full bg-black/55 text-white sm:size-6"
               >
-                <span aria-hidden="true" className="text-violet-500">★</span>
-                {(review.rating ?? 0).toFixed(1)}
+                <FiPlay className="ml-0.5 size-2.5 fill-current sm:size-3" />
               </span>
-            </div>
-
-        {review.isSpoiler && (
-          <span className="absolute right-0 top-0 shrink-0 rounded-2xl bg-[#fff1e8] px-4 py-2 text-xs font-black uppercase tracking-[0.08em] text-[#ff6a2a]">
-            Spoiler
+            </span>
+          )}
+        </span>
+      )}
+      <span className="mt-auto flex w-full items-center gap-3 text-xs font-semibold text-slate-500">
+        <span className="inline-flex items-center gap-1.5 tabular-nums">
+          <FiHeart
+            aria-hidden="true"
+            size={16}
+            className={
+              review.isLikedByCurrentUser ? "fill-rose-500 text-rose-500" : ""
+            }
+          />
+          <span className="sr-only">좋아요 </span>
+          {review.likeCount}
+        </span>
+        {!hidden && trackName && (
+          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-violet-700">
+            <FiMusic aria-hidden="true" className="shrink-0" />
+            <span className="truncate">{trackName}</span>
           </span>
         )}
-
-        <div className="relative mt-5 flex flex-1 flex-col gap-3 sm:flex-row sm:items-start">
-          {thumbnailUrl && (
-            <div className="w-full shrink-0 sm:w-[132px]">
-              <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
-                <img
-                  src={thumbnailUrl}
-                  alt="리뷰 연결 유튜브 썸네일"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="flex min-w-0 flex-1 flex-col">
-            <div className="relative min-h-[62px] flex-1">
-              <p
-                className={`line-clamp-2 break-words text-[15px] leading-[1.65rem] text-slate-700 ${
-                  isSpoilerHidden ? "select-none blur-sm" : ""
-                }`}
-              >
-                {review.reviewBody}
-              </p>
-            </div>
-
-            {trackName && (
-              <div className="mt-2.5 flex flex-wrap items-center gap-2.5 pb-1">
-                <ReviewTrackBadge trackName={trackName} />
-              </div>
-            )}
-          </div>
-
-          {isSpoilerHidden && (
-            <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
-              <span className="whitespace-nowrap rounded-full border border-slate-200 bg-white/95 px-6 py-2.5 text-sm font-semibold text-slate-600 shadow-sm backdrop-blur-sm">
-                스포일러가 포함된 리뷰입니다.
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-auto border-t border-slate-100 pt-3 text-sm text-slate-400">
-          <div className="flex items-center gap-4">
-            <span
-              className={`inline-flex items-center gap-2 font-semibold ${
-                review.isLikedByCurrentUser ? "text-rose-500" : "text-slate-400"
-              }`}
-            >
-              <span className="text-base leading-none">♥</span>
-              <span>{review.likeCount}</span>
-            </span>
-          </div>
-        </div>
-      </div>
+        <FiChevronRight
+          aria-hidden="true"
+          className="ml-auto shrink-0 text-slate-400 group-hover:text-violet-600"
+          size={18}
+        />
+      </span>
     </button>
   );
 };
@@ -219,47 +178,53 @@ export const ReviewTab = ({ contentId, contentTitle }: ReviewTabProps) => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-sm text-gray-500">
-            {reviewList.length > 0
-              ? "좋아하는 장면과 감상을 리뷰로 남겨보세요."
-              : "첫 감상과 인상 깊은 장면을 리뷰로 남겨보세요."}
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div
+          role="group"
+          aria-label="리뷰 정렬"
+          className="flex items-center gap-3 text-sm"
+        >
+          {(["LATEST", "POPULAR"] as const).map((sort) => (
+            <button
+              key={sort}
+              type="button"
+              aria-pressed={sortBy === sort}
+              onClick={() => setSortBy(sort)}
+              className="py-2 font-semibold text-slate-500 hover:text-slate-800 aria-pressed:font-extrabold aria-pressed:text-slate-950"
+            >
+              {sort === "LATEST" ? "최신순" : "인기순"}
+            </button>
+          ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant={hideSpoilers ? "accent" : "secondary"}
-            shape="full"
-            aria-pressed={hideSpoilers}
-            onClick={() => setHideSpoilers((current) => !current)}
+        <button
+          type="button"
+          aria-pressed={hideSpoilers}
+          onClick={() => setHideSpoilers((current) => !current)}
+          className="inline-flex items-center gap-2 py-2 text-xs font-semibold text-slate-600 sm:ml-auto sm:mr-3 sm:text-sm"
+        >
+          스포일러 숨김
+          <span
+            aria-hidden="true"
+            className={
+              hideSpoilers
+                ? "flex h-5 w-9 justify-end rounded-full bg-violet-600 p-0.5"
+                : "flex h-5 w-9 rounded-full bg-slate-300 p-0.5"
+            }
           >
-            {hideSpoilers ? "스포일러 숨김" : "스포일러 표시"}
-          </Button>
-          <label className="sr-only" htmlFor="review-sort">
-            리뷰 정렬
-          </label>
-          <select
-            id="review-sort"
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value as ReviewSortBy)}
-            className="h-9 rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <option value="LATEST">최신순</option>
-            <option value="POPULAR">인기순</option>
-          </select>
-          <Button
-            ref={writeButton}
-            size="lg"
-            disabled={user.isPending}
-            onClick={() => setIsModalOpen(true)}
-          >
-            {user.isPending ? "로그인 확인 중..." : "리뷰 작성"}
-          </Button>
-        </div>
+            <span className="size-4 rounded-full bg-white shadow-sm" />
+          </span>
+        </button>
+        <button
+          type="button"
+          ref={writeButton}
+          disabled={user.isPending}
+          onClick={() => setIsModalOpen(true)}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-violet-700 disabled:opacity-50 sm:w-auto"
+        >
+          <FiEdit3 aria-hidden="true" />
+          {user.isPending ? "로그인 확인 중..." : "리뷰 작성"}
+        </button>
       </div>
-
       <Modal
         open={showAuthModal}
         onClose={() => setIsModalOpen(false)}
@@ -330,11 +295,11 @@ export const ReviewTab = ({ contentId, contentTitle }: ReviewTabProps) => {
       </Modal>
 
       {isLoading && (
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="h-64 animate-pulse rounded-[28px] border border-slate-200 bg-slate-50"
+              className="h-52 motion-safe:animate-pulse rounded-2xl border border-slate-200 bg-slate-50"
             />
           ))}
         </div>
@@ -347,14 +312,18 @@ export const ReviewTab = ({ contentId, contentTitle }: ReviewTabProps) => {
       )}
 
       {!isLoading && !isError && reviewList.length === 0 && (
-        <div className="rounded-3xl border border-gray-100 bg-gray-50 p-10 text-center text-gray-400">
-          리뷰가 아직 없습니다.
+        <div className="rounded-2xl bg-slate-50 px-5 py-12 text-center text-sm text-slate-500">
+          <FiEdit3
+            aria-hidden="true"
+            className="mx-auto mb-3 text-xl text-violet-500"
+          />
+          아직 리뷰가 없어요. 첫 감상을 남겨보세요.
         </div>
       )}
 
       {!isLoading && !isError && reviewList.length > 0 && (
         <>
-          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {reviewList.map((review) => (
               <ReviewCard
                 key={review.reviewId}

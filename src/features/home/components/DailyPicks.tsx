@@ -5,27 +5,7 @@ import { dailyPicks } from "../dailyPicks";
 import type { HomeContent } from "../types/homeTypes";
 import { useContentBasic } from "@features/contentDetail/hooks/useContentDetail";
 
-const genres: Record<string, string> = {
-  ACTION: "액션",
-  ADVENTURE: "모험",
-  ANIMATION: "애니메이션",
-  ROMANCE: "로맨스",
-  DRAMA: "드라마",
-  MYSTERY: "미스터리",
-  THRILLER: "스릴러",
-  HORROR: "공포",
-  COMEDY: "코미디",
-  CRIME: "범죄",
-  DOCUMENTARY: "다큐멘터리",
-  FAMILY: "가족",
-  FANTASY: "판타지",
-  HISTORY: "역사",
-  MUSIC: "음악",
-  SCIENCE_FICTION: "SF",
-  TV_MOVIE: "TV 영화",
-  WAR: "전쟁",
-  WESTERN: "서부",
-};
+import { genres } from "@features/contentDetail/utils/presentation";
 
 export default function DailyPicks({ contents }: { contents: HomeContent[] }) {
   const [now] = useState(Date.now);
@@ -35,7 +15,11 @@ export default function DailyPicks({ contents }: { contents: HomeContent[] }) {
   const { content, feature } = picks[index];
   const [failed, setFailed] = useState<string[]>([]);
   const { data } = useContentBasic(content.contentId);
-  const wide = feature && !failed.includes(feature.backdrop);
+  const backdropUrl = feature
+    ? `https://image.tmdb.org/t/p/w1280/${feature.backdrop}.jpg`
+    : undefined;
+  const wide = backdropUrl && !failed.includes(backdropUrl);
+  const imageUrl = wide ? backdropUrl : content.posterImageUrl;
   const move = (delta: number) =>
     setSlide((index + delta + picks.length) % picks.length);
   const arrow =
@@ -46,27 +30,19 @@ export default function DailyPicks({ contents }: { contents: HomeContent[] }) {
       aria-label="오늘의 추천작"
       className="relative isolate flex min-h-[430px] items-end overflow-hidden rounded-3xl bg-slate-950 text-white sm:min-h-[390px] sm:items-center lg:min-h-[440px]"
     >
-      {wide ? (
+      {imageUrl && !failed.includes(imageUrl) && (
         <img
-          key={feature.backdrop}
+          key={imageUrl}
           alt=""
           fetchPriority="high"
-          src={`https://image.tmdb.org/t/p/w1280/${feature.backdrop}.jpg`}
-          onError={() => setFailed((prev) => [...prev, feature.backdrop])}
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[45%_center] sm:left-auto sm:w-[85%] sm:object-center"
+          src={imageUrl}
+          onError={() => setFailed((prev) => [...prev, imageUrl])}
+          className={`absolute inset-0 -z-20 h-full w-full object-cover sm:left-auto sm:w-[85%] ${
+            wide
+              ? "object-[45%_center] sm:object-center"
+              : "object-[center_30%]"
+          }`}
         />
-      ) : (
-        content.posterImageUrl &&
-        !failed.includes(content.posterImageUrl) && (
-          <img
-            src={content.posterImageUrl}
-            alt=""
-            onError={() =>
-              setFailed((prev) => [...prev, content.posterImageUrl])
-            }
-            className="absolute right-0 top-0 -z-20 h-full w-full object-cover object-top sm:w-1/2 sm:object-contain"
-          />
-        )
       )}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/75 to-transparent sm:bg-gradient-to-r sm:from-slate-950 sm:from-15% sm:via-slate-950/70 sm:via-40% sm:to-transparent sm:to-80%" />
       <div

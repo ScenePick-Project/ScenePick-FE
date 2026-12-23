@@ -37,9 +37,12 @@ export const formatReviewClipRange = (
   return startLabel ?? endLabel;
 };
 
-export const getYoutubeThumbnailUrl = (youtubeId?: string | null) => {
+export const getYoutubeThumbnailUrl = (
+  youtubeId?: string | null,
+  quality: "mqdefault" | "hqdefault" = "mqdefault",
+) => {
   if (!youtubeId) return null;
-  return `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg`;
+  return `https://img.youtube.com/vi/${youtubeId}/${quality}.jpg`;
 };
 
 export const getYoutubeEmbedUrl = (

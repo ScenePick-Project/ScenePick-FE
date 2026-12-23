@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import HomePage from "./pages/home/HomePage.tsx";
 import Layout from "./components/common/Layout.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -28,7 +28,10 @@ export default function AppRouter() {
           <Route path="/" element={<HomePage />} />
           <Route path="/movie" />
           <Route path="/drama" />
-          <Route path="/ost" />
+          <Route
+            path="/ost"
+            element={<Navigate to="/?tab=playlist" replace />}
+          />
           <Route path="/content/:id" element={<ContentDetailPage />} />
           <Route path="/content/:contentId/moments" element={<MomentPage />} />
 
