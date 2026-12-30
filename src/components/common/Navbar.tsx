@@ -60,10 +60,6 @@ export default function Navbar() {
           className="relative justify-self-start rounded-lg max-sm:[&>div>div:last-child]:hidden"
         >
           <Logo />
-          <span
-            aria-hidden="true"
-            className="absolute left-[11px] top-1/2 -translate-y-1/2 border-y-[7px] border-l-[11px] border-y-transparent border-l-blue-500"
-          />
         </Link>
 
         <nav

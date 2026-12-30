@@ -40,7 +40,7 @@ export default function ScenePlaylist() {
     <section className="py-6 sm:py-8 md:grid md:grid-cols-[40%_minmax(0,1fr)] md:items-start md:gap-x-5 lg:grid-cols-[36%_minmax(0,1fr)] lg:gap-x-9 xl:gap-x-12">
       <header className="mb-5 sm:mb-7 md:col-span-full md:row-start-1 md:pr-64 lg:pr-80">
         <div className="flex items-center gap-3.5">
-          <h1 className="font-sans text-[28px] font-bold leading-tight tracking-[-0.05em] text-neutral-950 sm:text-4xl">
+          <h1 className="text-2xl font-extrabold sm:text-3xl">
             Scene Playlist
           </h1>
           {!loading && list.length > 0 && (

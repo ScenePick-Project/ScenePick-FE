@@ -63,17 +63,6 @@ export default function Trending() {
           ))}
         </div>
       </header>
-      <details className="text-sm leading-6 text-slate-600">
-        <summary className="w-fit cursor-pointer font-bold">
-          전체 기간 · 순위 산정 기준
-        </summary>
-        <p className="mt-2 max-w-2xl break-keep">
-          한 사람이 같은 작품에 남긴 별점은 평균을 내 한 표로 계산해요. 평가가
-          적은 작품의 순위가 한두 표에 크게 흔들리지 않도록 전체 작품 평균 별점
-          5표를 더해 순위 점수를 구해요. 별점 없는 리뷰는 평점에서 제외하고,
-          동점이면 리뷰 작성자가 더 많은 작품을 먼저 보여줘요.
-        </p>
-      </details>
       {ranking.isError && (
         <div
           role="alert"
@@ -119,21 +108,14 @@ export default function Trending() {
                 >
                   {content.title}
                 </h2>
-                <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-slate-600">
-                  <span className="flex items-center gap-1 font-bold text-slate-900">
-                    <FiStar
-                      aria-hidden="true"
-                      className="fill-amber-400 text-amber-400"
-                    />
-                    <span className="sr-only">회원 평균 별점 </span>
-                    {content.averageRating.toFixed(2)}
-                  </span>
-                  <span>평가 {content.ratingCount.toLocaleString()}명</span>
-                </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  순위 점수 {content.rankingScore.toFixed(2)} · 리뷰{" "}
-                  {content.reviewCount.toLocaleString()}개
-                </p>
+                <span className="mt-1 flex items-center gap-1 text-sm font-bold text-slate-900">
+                  <FiStar
+                    aria-hidden="true"
+                    className="fill-amber-400 text-amber-400"
+                  />
+                  <span className="sr-only">회원 평균 별점 </span>
+                  {content.averageRating.toFixed(2)}
+                </span>
               </Link>
             </li>
           ))}

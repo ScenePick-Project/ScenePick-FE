@@ -1,68 +1,102 @@
 import { Link, useLocation } from "react-router-dom";
-import { FiChevronRight } from "react-icons/fi";
-
-import trending from "@/assets/icons/trending.svg";
-import reviews from "@/assets/icons/reviews.svg";
+import { FiArrowRight, FiMessageSquare, FiTrendingUp } from "react-icons/fi";
 
 const destinations = [
   {
     id: "trending",
     title: "트렌딩",
-    description: "평점 순위와 인기 씬톡",
-    background: "bg-[#eeefff] hover:bg-[#e4e6ff]",
-    illustration: trending,
+    description: "작품 순위와 인기 씬톡",
+    icon: FiTrendingUp,
+    accent: "[&>svg]:text-[#3154de] hover:border-[#526fcb]",
   },
   {
     id: "reviews",
     title: "리뷰 피드",
-    description: "다른 사람들의 감상",
-    background: "bg-[#fff0e8] hover:bg-[#ffe6d7]",
-    illustration: reviews,
+    description: "영화와 드라마 리뷰 모아보기",
+    icon: FiMessageSquare,
+    accent: "[&>svg]:text-[#e04a20] hover:border-[#ce704f]",
   },
 ];
+
+function TicketMark({ trending }: { trending: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 48 48"
+      fill="currentColor"
+      className="size-7 shrink-0 min-[360px]:size-8 sm:size-10 motion-safe:transition-transform motion-safe:group-hover:-rotate-6"
+    >
+      {trending ? (
+        <path
+          d="M5 36 19 21l8 8L43 11M29 11h14v14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <>
+          <path d="M3 15a9 9 0 0 1 9-9h24a9 9 0 0 1 9 9v13a9 9 0 0 1-9 9H23l-11 8v-8a9 9 0 0 1-9-9z" />
+          <path
+            d="M13 16h9v7l-5 6h-4l4-6h-4zm13 0h9v7l-5 6h-4l4-6h-4z"
+            fill="white"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
 
 export function DiscoverLinks({ compact = false }: { compact?: boolean }) {
   const { pathname, search } = useLocation();
   const active = pathname === "/" && new URLSearchParams(search).get("tab");
+
   return (
     <nav
       aria-label="둘러보기"
-      className={compact ? "space-y-1" : "mt-4 grid grid-cols-2 gap-2 sm:gap-4"}
+      className={
+        compact ? "space-y-1" : "mt-4 grid grid-cols-2 gap-2.5 sm:gap-4"
+      }
     >
-      {destinations.map(
-        ({ id, title, description, background, illustration }) => (
-          <Link
-            key={id}
-            to={`/?tab=${id}`}
-            aria-current={active === id ? "page" : undefined}
-            aria-label={title}
-            className={`group flex items-center rounded-2xl text-slate-900 transition-colors ${compact ? "gap-3 rounded-xl px-3 py-2 hover:bg-slate-50 aria-[current=page]:bg-slate-100" : "gap-2 px-2 py-3 sm:gap-4 sm:px-5 sm:py-4 lg:px-7 " + background}`}
-          >
-            <span
-              aria-hidden="true"
-              className={`shrink-0 motion-safe:transition-transform group-hover:-rotate-6 group-hover:scale-105 ${compact ? "w-10" : "w-9 sm:w-14 lg:w-[70px]"}`}
-            >
-              <img src={illustration} width="84" height="72" alt="" />
-            </span>
-            <span>
-              <span
-                className={`block font-extrabold tracking-tight ${compact ? "text-sm" : "text-[13px] sm:text-base lg:text-lg"}`}
-              >
-                {title}
+      {destinations.map(({ id, title, description, icon: Icon, accent }) => (
+        <Link
+          key={id}
+          to={`/?tab=${id}`}
+          aria-label={title}
+          aria-current={active === id ? "page" : undefined}
+          className={
+            compact
+              ? "flex items-center gap-3 rounded-lg p-3 text-sm font-bold hover:bg-slate-50 aria-[current=page]:bg-slate-100"
+              : `group flex h-[68px] items-center gap-1.5 overflow-hidden rounded-xl border border-[#aab5c6] bg-white text-[#242935] pl-2.5 transition-colors min-[360px]:gap-2 sm:h-20 sm:gap-2 sm:pl-4 md:gap-4 md:pl-5 lg:h-[88px] lg:pl-7 ${accent}`
+          }
+        >
+          {compact ? (
+            <>
+              <Icon aria-hidden="true" size={18} />
+              {title}
+            </>
+          ) : (
+            <>
+              <TicketMark trending={id === "trending"} />
+              <span className="flex-1">
+                <span className="block whitespace-nowrap text-sm font-extrabold tracking-tight min-[360px]:text-base sm:text-xl">
+                  {title}
+                </span>
+                <span className="mt-0.5 hidden text-[13px] text-slate-600 sm:block">
+                  {description}
+                </span>
               </span>
               <span
-                className={`mt-0.5 text-slate-600 ${compact ? "block text-xs" : "hidden text-xs sm:block lg:text-sm"}`}
+                aria-hidden="true"
+                className="grid h-1/2 w-7 shrink-0 place-items-center border-l border-dashed border-slate-200 text-slate-500 min-[360px]:w-9 sm:w-11 md:w-14 lg:w-[76px]"
               >
-                {description}
+                <FiArrowRight className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 sm:size-5" />
               </span>
-            </span>
-            <FiChevronRight
-              aria-hidden="true"
-              className="ml-auto shrink-0 opacity-50"
-            />
-          </Link>
-        ),
-      )}
+            </>
+          )}
+        </Link>
+      ))}
     </nav>
   );
 }
