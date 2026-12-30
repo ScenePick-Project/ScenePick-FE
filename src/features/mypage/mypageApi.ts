@@ -94,6 +94,7 @@ export const getRatings = () =>
 export const getCollection = async (
   kind: CollectionKind,
   cursor: CollectionPage["nextCursor"],
+  size = 10,
 ): Promise<CollectionPage> => {
   if (kind === "moments") {
     const page = await getMoments(
@@ -111,10 +112,31 @@ export const getCollection = async (
     method: "GET",
     url: "/me/" + collections[kind].endpoint,
     query: {
-      size: 10,
+      size,
       ...(cursor && "id" in cursor
         ? { cursorCreatedAt: cursor.createdAt, cursorId: cursor.id }
         : {}),
     },
   });
 };
+
+// 리뷰 상세에는 북마크 여부가 없어 사용자별로 전체 목록의 ID만 캐시한다.
+export const getReviewBookmarkIds = async (signal: AbortSignal) => {
+  const ids: number[] = [];
+  let cursor: CollectionPage["nextCursor"] = null;
+  do {
+    signal.throwIfAborted();
+    const page: CollectionPage = await getCollection("bookmarks", cursor, 30);
+    for (const item of page.items) {
+      if ("reviewId" in item) ids.push(item.reviewId);
+    }
+    cursor = page.hasNext ? page.nextCursor : null;
+  } while (cursor);
+  return ids;
+};
+
+export const setReviewBookmark = (reviewId: number, saved: boolean) =>
+  request<null>({
+    method: saved ? "PUT" : "DELETE",
+    url: `/me/review-bookmarks/${reviewId}`,
+  });

@@ -1,6 +1,7 @@
 import { ReviewReportAction } from "@features/review/components/ReviewReportAction.tsx";
 import { useEffect, useRef, useState } from "react";
 import { ReviewAuthor } from "./ReviewAuthor";
+import { ReviewBookmark } from "./ReviewBookmark";
 import { Modal } from "@components/ui/Modal.tsx";
 import { useCurrentUser } from "@features/user/hooks/useUser.ts";
 import {
@@ -31,7 +32,8 @@ export const ReviewDetailModal = ({
   const isPlayingClip = clipAttempt > 0;
   const [isTrackPreviewPlaying, setIsTrackPreviewPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const { data: currentUser } = useCurrentUser(open);
+  const user = useCurrentUser(open);
+  const currentUser = user.data;
   const {
     data: review,
     isLoading,
@@ -375,25 +377,11 @@ export const ReviewDetailModal = ({
                         </span>
                       </button>
 
-                      <button
-                        type="button"
-                        className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-500 shadow-sm transition hover:border-slate-400 hover:text-slate-700"
-                        aria-label="저장하기"
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          className="h-5 w-5 stroke-current"
-                          fill="none"
-                          strokeWidth="1.8"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M7 4.75h10A1.25 1.25 0 0 1 18.25 6v13.34a.4.4 0 0 1-.64.32L12 15.4l-5.61 4.26a.4.4 0 0 1-.64-.32V6A1.25 1.25 0 0 1 7 4.75Z"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </button>
+                      <ReviewBookmark
+                        key={`${currentUser?.userId}:${review.reviewId}`}
+                        user={user}
+                        reviewId={review.reviewId}
+                      />
                     </div>
 
                     <div className="flex justify-end">
