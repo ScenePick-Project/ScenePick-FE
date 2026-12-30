@@ -7,7 +7,7 @@ export default function Layout() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
 
-      <main className="flex-1 pt-16 w-full max-w-screen-xl mx-auto p-4">
+      <main className="mx-auto w-full max-w-screen-xl flex-1 px-4 pb-4 pt-16 md:pt-[76px]">
         <Outlet />
       </main>
 

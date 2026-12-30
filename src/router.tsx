@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import ScenePlaylist from "@features/home/components/ScenePlaylist.tsx";
 import HomePage from "./pages/home/HomePage.tsx";
 import BrowsePage from "./pages/content/BrowsePage.tsx";
 import Layout from "./components/common/Layout.tsx";
@@ -29,10 +30,7 @@ export default function AppRouter() {
           <Route path="/" element={<HomePage />} />
           <Route path="/movie" element={<BrowsePage type="MOVIE" />} />
           <Route path="/drama" element={<BrowsePage type="TV" />} />
-          <Route
-            path="/ost"
-            element={<Navigate to="/?tab=playlist" replace />}
-          />
+          <Route path="/ost" element={<ScenePlaylist />} />
           <Route path="/content/:id" element={<ContentDetailPage />} />
           <Route path="/content/:contentId/moments" element={<MomentPage />} />
 
