@@ -47,8 +47,8 @@ async function fixture(api = async () => {}) {
       "react/jsx-runtime": jsxRuntime,
       axios: { isAxiosError: (error) => error.isAxiosError === true },
       "@components/ui/Button.tsx": {
-        Button: ({ variant: _variant, ...props }) =>
-          React.createElement("button", props),
+        Button: (props) =>
+          React.createElement("button", { ...props, variant: undefined }),
       },
       "@components/ui/Input.tsx": {
         default: (props) => React.createElement("input", props),
