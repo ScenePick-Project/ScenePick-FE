@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import type { HomeContent } from "@features/home/types/homeTypes.ts";
+import type { BrowseContent } from "@features/contentDetail/api/contentApi.ts";
 
-export default function PosterCard({ content }: { content: HomeContent }) {
+export default function PosterCard({ content }: { content: BrowseContent }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const failed =
     !content.posterImageUrl?.trim() || failedUrl === content.posterImageUrl;
@@ -19,11 +19,12 @@ export default function PosterCard({ content }: { content: HomeContent }) {
             aria-label={`${content.title} 포스터 없음`}
             className="flex h-full items-center justify-center p-4 text-center text-sm text-gray-500"
           >
-            포스터를 불러올 수 없어요
+            {content.title}
           </div>
         ) : (
           <img
-            src={content.posterImageUrl}
+            src={content.posterImageUrl ?? undefined}
+            loading="lazy"
             alt={`${content.title} 포스터`}
             className="h-full w-full object-cover"
             onError={() => setFailedUrl(content.posterImageUrl)}

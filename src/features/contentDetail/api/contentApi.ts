@@ -1,4 +1,5 @@
 import { request } from "@shared/request.ts";
+import type { HomeContent } from "@features/home/types/homeTypes.ts";
 
 import type {
   ContentBasicDto,
@@ -6,6 +7,26 @@ import type {
   EpisodeDto,
   SeasonDto,
 } from "@features/contentDetail/types/contentDetailTypes.ts";
+
+export type BrowseContent = Omit<HomeContent, "posterImageUrl"> & {
+  posterImageUrl: string | null;
+};
+
+interface BrowsePage {
+  items: BrowseContent[];
+  nextCursor: number | null;
+  hasNext: boolean;
+}
+
+export const getContentPage = (
+  contentType: BrowseContent["contentType"],
+  cursorId: number | null,
+) =>
+  request<BrowsePage>({
+    method: "GET",
+    url: "/contents/browse",
+    query: { contentType, cursorId },
+  });
 
 /**
  * 해당 작품의 기본 상세 정보를 조회합니다.
