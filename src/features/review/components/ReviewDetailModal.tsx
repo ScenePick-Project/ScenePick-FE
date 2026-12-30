@@ -1,3 +1,5 @@
+import { ReviewActionDialog } from "./ReviewActionDialog";
+import { getErrorStatus } from "@features/moment/api/momentApi";
 import { ReviewReportAction } from "@features/review/components/ReviewReportAction.tsx";
 import { useEffect, useRef, useState } from "react";
 import { ReviewAuthor } from "./ReviewAuthor";
@@ -32,6 +34,9 @@ export const ReviewDetailModal = ({
   const isPlayingClip = clipAttempt > 0;
   const [isTrackPreviewPlaying, setIsTrackPreviewPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [loginMessage, setLoginMessage] = useState<string>();
+  const promptLike = () =>
+    setLoginMessage("로그인 후 리뷰에 좋아요를 누를 수 있어요.");
   const user = useCurrentUser(open);
   const currentUser = user.data;
   const {
@@ -56,6 +61,7 @@ export const ReviewDetailModal = ({
   }, [open]);
 
   useEffect(() => {
+    setLoginMessage(undefined);
     setClipAttempt(0);
     setIsTrackPreviewPlaying(false);
     audioRef.current?.pause();
@@ -117,6 +123,16 @@ export const ReviewDetailModal = ({
 
   const handleToggleReviewLike = async () => {
     if (!review) return;
+    if (
+      getErrorStatus(user.error) === 401 ||
+      (user.isSuccess && !currentUser?.userId)
+    )
+      return promptLike();
+    if (user.isError) {
+      alert("로그인 상태를 확인하지 못했습니다. 다시 시도해 주세요.");
+      void user.refetch();
+      return;
+    }
     if (isOwnReview) {
       alert("본인이 작성한 리뷰에는 좋아요를 누를 수 없습니다.");
       return;
@@ -125,6 +141,7 @@ export const ReviewDetailModal = ({
     try {
       await toggleReviewLikeMutate(review.reviewId);
     } catch (error) {
+      if (getErrorStatus(error) === 401) return promptLike();
       console.error(error);
       alert("좋아요 처리에 실패했습니다.");
     }
@@ -358,7 +375,7 @@ export const ReviewDetailModal = ({
                       <button
                         type="button"
                         onClick={handleToggleReviewLike}
-                        disabled={isTogglingLike}
+                        disabled={isTogglingLike || user.isPending}
                         aria-pressed={review.isLikedByCurrentUser}
                         aria-label={
                           review.isLikedByCurrentUser
@@ -380,6 +397,11 @@ export const ReviewDetailModal = ({
                       <ReviewBookmark
                         key={`${currentUser?.userId}:${review.reviewId}`}
                         user={user}
+                        onLoginRequired={() =>
+                          setLoginMessage(
+                            "로그인 후 리뷰를 북마크에 저장할 수 있어요.",
+                          )
+                        }
                         reviewId={review.reviewId}
                       />
                     </div>
@@ -411,6 +433,12 @@ export const ReviewDetailModal = ({
           </div>
         )}
       </div>
+      {loginMessage && (
+        <ReviewActionDialog
+          loginMessage={loginMessage}
+          onClose={() => setLoginMessage(undefined)}
+        />
+      )}
     </Modal>
   );
 };

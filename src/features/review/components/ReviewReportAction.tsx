@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { Link, useLocation } from "react-router-dom";
@@ -8,6 +8,8 @@ import {
   type ReviewReportReason,
 } from "@features/review/api/reviewApi.ts";
 
+import { ReviewActionDialog } from "./ReviewActionDialog";
+
 interface Props {
   reviewId: number;
   authorId: string;
@@ -15,9 +17,6 @@ interface Props {
 
 export const ReviewReportAction = ({ reviewId, authorId }: Props) => {
   const [expanded, setExpanded] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const location = useLocation();
   const user = useQuery({
     queryKey: ["user", "me", "chat"],
     queryFn: async () => (await verifyChatIdentity()).user ?? null,
@@ -26,95 +25,73 @@ export const ReviewReportAction = ({ reviewId, authorId }: Props) => {
     staleTime: 0,
     refetchOnWindowFocus: "always",
   });
-  const loginUrl =
-    "/login?redirect=" +
-    encodeURIComponent(location.pathname + location.search + location.hash);
   const loginRequired =
     (!user.isPending && !user.isError && !user.data?.userId) ||
     (isAxiosError(user.error) && user.error.response?.status === 401);
-  const close = () => {
-    setExpanded(false);
-    trigger.current?.focus();
-  };
-
-  useEffect(() => {
-    if (expanded) panel.current?.focus();
-  }, [expanded]);
+  const close = () => setExpanded(false);
 
   return (
     <div className="w-full max-w-sm text-left">
       <div className="flex justify-end">
         <button
-          ref={trigger}
           type="button"
-          aria-expanded={expanded}
-          onClick={() => (expanded ? close() : setExpanded(true))}
+          aria-haspopup="dialog"
+          onClick={() => setExpanded(true)}
           className="rounded-full px-3 py-2 text-sm font-bold text-slate-500 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary"
         >
           신고하기
         </button>
       </div>
       {expanded && (
-        <div
-          ref={panel}
-          tabIndex={-1}
-          role="region"
-          aria-label="리뷰 신고"
-          className="mt-2 rounded-2xl border border-slate-200 bg-white p-4 focus:outline-none"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.stopPropagation();
-              close();
-            }
-          }}
+        <ReviewActionDialog
+          onClose={close}
+          loginMessage={
+            loginRequired ? "로그인 후 리뷰를 신고할 수 있어요." : undefined
+          }
         >
-          <h3 className="mb-3 font-bold text-slate-900">리뷰 신고</h3>
-          {user.isPending ? (
-            <p role="status">로그인 확인 중...</p>
-          ) : loginRequired ? (
-            <p className="text-sm text-slate-600">
-              신고하려면 로그인해 주세요.{" "}
-              <Link className="font-bold text-primary underline" to={loginUrl}>
-                로그인 / 회원가입하러 가기
-              </Link>
-            </p>
-          ) : user.isError && !user.data?.userId ? (
-            <div role="alert" className="text-sm text-red-600">
-              로그인 상태를 확인하지 못했습니다.
-              <button
-                type="button"
-                className="ml-2 underline"
-                onClick={() => void user.refetch()}
-              >
-                다시 확인
-              </button>
-            </div>
-          ) : user.data?.userId === authorId ? (
-            <p role="status" className="text-sm text-slate-600">
-              본인이 작성한 리뷰는 신고할 수 없습니다.
-            </p>
-          ) : (
-            user.data?.userId && (
-              <ReviewReportForm
-                key={`${reviewId}:${user.data.userId}`}
-                reviewId={reviewId}
-                verifyIdentity={async () => {
-                  const result = await user.refetch();
-                  return (
-                    !result.isError && result.data?.userId === user.data?.userId
-                  );
-                }}
-              />
-            )
-          )}
-          <button
-            type="button"
-            onClick={close}
-            className="mt-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            닫기
-          </button>
-        </div>
+          <div className="p-6">
+            <h3 className="mb-3 font-bold text-slate-900">리뷰 신고</h3>
+            {user.isPending ? (
+              <p role="status">로그인 확인 중...</p>
+            ) : user.isError && !user.data?.userId ? (
+              <div role="alert" className="text-sm text-red-600">
+                로그인 상태를 확인하지 못했습니다.
+                <button
+                  type="button"
+                  className="ml-2 underline"
+                  onClick={() => void user.refetch()}
+                >
+                  다시 확인
+                </button>
+              </div>
+            ) : user.data?.userId === authorId ? (
+              <p role="status" className="text-sm text-slate-600">
+                본인이 작성한 리뷰는 신고할 수 없습니다.
+              </p>
+            ) : (
+              user.data?.userId && (
+                <ReviewReportForm
+                  key={`${reviewId}:${user.data.userId}`}
+                  reviewId={reviewId}
+                  verifyIdentity={async () => {
+                    const result = await user.refetch();
+                    return (
+                      !result.isError &&
+                      result.data?.userId === user.data?.userId
+                    );
+                  }}
+                />
+              )
+            )}
+            <button
+              type="button"
+              onClick={close}
+              className="mt-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              닫기
+            </button>
+          </div>
+        </ReviewActionDialog>
       )}
     </div>
   );

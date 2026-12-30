@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { FiBookmark } from "react-icons/fi";
-import { Link, useLocation } from "react-router-dom";
+
 import {
   getReviewBookmarkIds,
   setReviewBookmark,
@@ -15,12 +15,13 @@ import type { useCurrentUser } from "@features/user/hooks/useUser.ts";
 
 interface Props {
   reviewId: number;
+  onLoginRequired: () => void;
   user: ReturnType<typeof useCurrentUser>;
 }
 
-export function ReviewBookmark({ reviewId, user }: Props) {
+export function ReviewBookmark({ reviewId, user, onLoginRequired }: Props) {
   const client = useQueryClient();
-  const location = useLocation();
+
   const userId = user.data?.userId;
   const queryKey = ["reviewBookmarkIds", userId];
   const ids = useQuery({
@@ -50,19 +51,9 @@ export function ReviewBookmark({ reviewId, user }: Props) {
 
   const error = user.error ?? ids.error ?? change.error;
   const status = getErrorStatus(error);
-  if (status === 401 || (user.isSuccess && !userId)) {
-    const redirect = location.pathname + location.search + location.hash;
-    return (
-      <Link
-        className="inline-flex items-center gap-2 rounded-full border px-3 py-3 text-sm text-primary"
-        to={"/login?redirect=" + encodeURIComponent(redirect)}
-      >
-        <FiBookmark aria-hidden="true" /> 로그인 후 북마크
-      </Link>
-    );
-  }
+  const guest = status === 401 || (user.isSuccess && !userId);
   if (status === 403) return <span role="alert">북마크 권한이 없습니다.</span>;
-  if (user.isError || ids.isError)
+  if (!guest && (user.isError || ids.isError))
     return (
       <button
         type="button"
@@ -73,8 +64,9 @@ export function ReviewBookmark({ reviewId, user }: Props) {
       </button>
     );
 
-  const saved = ids.data?.includes(reviewId);
-  const label = ids.isPending
+  const saved = !guest && !!ids.data?.includes(reviewId);
+  const loading = !guest && (ids.isPending || pending);
+  const label = loading
     ? "북마크 확인 중"
     : saved
       ? "북마크 해제"
@@ -86,9 +78,17 @@ export function ReviewBookmark({ reviewId, user }: Props) {
         aria-label={label}
         title={label}
         aria-pressed={saved}
-        aria-busy={ids.isPending || pending}
-        disabled={ids.isPending || pending}
-        onClick={() => change.mutate(!saved)}
+        aria-busy={loading}
+        disabled={loading}
+        onClick={() =>
+          guest
+            ? onLoginRequired()
+            : change.mutate(!saved, {
+                onError: (error) => {
+                  if (getErrorStatus(error) === 401) onLoginRequired();
+                },
+              })
+        }
         className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-500 shadow-sm transition hover:border-primary hover:text-primary aria-pressed:border-primary aria-pressed:text-primary disabled:opacity-50"
       >
         <FiBookmark
@@ -97,7 +97,7 @@ export function ReviewBookmark({ reviewId, user }: Props) {
           fill={saved ? "currentColor" : "none"}
         />
       </button>
-      {change.isError && (
+      {!guest && change.isError && (
         <span role="alert" className="text-sm text-red-600">
           북마크 변경에 실패했습니다. 다시 시도해주세요.
         </span>
