@@ -1,6 +1,9 @@
+import { ReviewActionDialog } from "./ReviewActionDialog";
+import { getErrorStatus } from "@features/moment/api/momentApi";
 import { ReviewReportAction } from "@features/review/components/ReviewReportAction.tsx";
 import { useEffect, useRef, useState } from "react";
 import { ReviewAuthor } from "./ReviewAuthor";
+import { ReviewBookmark } from "./ReviewBookmark";
 import { Modal } from "@components/ui/Modal.tsx";
 import { useCurrentUser } from "@features/user/hooks/useUser.ts";
 import {
@@ -31,7 +34,11 @@ export const ReviewDetailModal = ({
   const isPlayingClip = clipAttempt > 0;
   const [isTrackPreviewPlaying, setIsTrackPreviewPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const { data: currentUser } = useCurrentUser(open);
+  const [loginMessage, setLoginMessage] = useState<string>();
+  const promptLike = () =>
+    setLoginMessage("로그인 후 리뷰에 좋아요를 누를 수 있어요.");
+  const user = useCurrentUser(open);
+  const currentUser = user.data;
   const {
     data: review,
     isLoading,
@@ -54,6 +61,7 @@ export const ReviewDetailModal = ({
   }, [open]);
 
   useEffect(() => {
+    setLoginMessage(undefined);
     setClipAttempt(0);
     setIsTrackPreviewPlaying(false);
     audioRef.current?.pause();
@@ -115,6 +123,16 @@ export const ReviewDetailModal = ({
 
   const handleToggleReviewLike = async () => {
     if (!review) return;
+    if (
+      getErrorStatus(user.error) === 401 ||
+      (user.isSuccess && !currentUser?.userId)
+    )
+      return promptLike();
+    if (user.isError) {
+      alert("로그인 상태를 확인하지 못했습니다. 다시 시도해 주세요.");
+      void user.refetch();
+      return;
+    }
     if (isOwnReview) {
       alert("본인이 작성한 리뷰에는 좋아요를 누를 수 없습니다.");
       return;
@@ -123,6 +141,7 @@ export const ReviewDetailModal = ({
     try {
       await toggleReviewLikeMutate(review.reviewId);
     } catch (error) {
+      if (getErrorStatus(error) === 401) return promptLike();
       console.error(error);
       alert("좋아요 처리에 실패했습니다.");
     }
@@ -356,7 +375,7 @@ export const ReviewDetailModal = ({
                       <button
                         type="button"
                         onClick={handleToggleReviewLike}
-                        disabled={isTogglingLike}
+                        disabled={isTogglingLike || user.isPending}
                         aria-pressed={review.isLikedByCurrentUser}
                         aria-label={
                           review.isLikedByCurrentUser
@@ -375,25 +394,16 @@ export const ReviewDetailModal = ({
                         </span>
                       </button>
 
-                      <button
-                        type="button"
-                        className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-500 shadow-sm transition hover:border-slate-400 hover:text-slate-700"
-                        aria-label="저장하기"
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          className="h-5 w-5 stroke-current"
-                          fill="none"
-                          strokeWidth="1.8"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M7 4.75h10A1.25 1.25 0 0 1 18.25 6v13.34a.4.4 0 0 1-.64.32L12 15.4l-5.61 4.26a.4.4 0 0 1-.64-.32V6A1.25 1.25 0 0 1 7 4.75Z"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </button>
+                      <ReviewBookmark
+                        key={`${currentUser?.userId}:${review.reviewId}`}
+                        user={user}
+                        onLoginRequired={() =>
+                          setLoginMessage(
+                            "로그인 후 리뷰를 북마크에 저장할 수 있어요.",
+                          )
+                        }
+                        reviewId={review.reviewId}
+                      />
                     </div>
 
                     <div className="flex justify-end">
@@ -423,6 +433,12 @@ export const ReviewDetailModal = ({
           </div>
         )}
       </div>
+      {loginMessage && (
+        <ReviewActionDialog
+          loginMessage={loginMessage}
+          onClose={() => setLoginMessage(undefined)}
+        />
+      )}
     </Modal>
   );
 };

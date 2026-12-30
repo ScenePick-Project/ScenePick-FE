@@ -35,8 +35,8 @@ const { OAuthConnections } = await loadModule(
     },
     "react-router-dom": { useSearchParams: () => [params] },
     "@components/ui/Button.tsx": {
-      Button: ({ variant: _variant, ...props }) =>
-        React.createElement("button", props),
+      Button: (props) =>
+        React.createElement("button", { ...props, variant: undefined }),
     },
     "@features/user/api/oauthConnectionsApi.ts": {},
   },
