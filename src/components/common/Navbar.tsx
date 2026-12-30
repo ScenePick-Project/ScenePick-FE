@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { Button } from "../ui/Button.tsx";
 import { Logo } from "@components/common/Logo.tsx";
 import { useEffect, useState } from "react";
@@ -55,18 +55,18 @@ export default function Navbar() {
             <Logo />
           </Link>
           <nav className="flex gap-1 sm:gap-6 items-center whitespace-nowrap text-xs sm:text-base">
-            <Link
+            <NavLink
               to="/movie"
-              className="text-gray-600 hover:text-blue-600 font-semibold transition-colors"
+              className="border-b-2 border-transparent px-1 py-3 font-semibold text-gray-600 transition-colors hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
             >
               영화
-            </Link>
-            <Link
+            </NavLink>
+            <NavLink
               to="/drama"
-              className="text-gray-600 hover:text-blue-600 font-semibold transition-colors"
+              className="border-b-2 border-transparent px-1 py-3 font-semibold text-gray-600 transition-colors hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
             >
               드라마
-            </Link>
+            </NavLink>
             {/* ADMIN일 때만 관리자 메뉴 노출 */}
             {isAdmin && (
               <Link

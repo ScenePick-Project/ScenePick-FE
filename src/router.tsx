@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import HomePage from "./pages/home/HomePage.tsx";
+import BrowsePage from "./pages/content/BrowsePage.tsx";
 import Layout from "./components/common/Layout.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import ContentDetailPage from "@pages/content/ContentDetailPage.tsx";
@@ -26,8 +27,8 @@ export default function AppRouter() {
         {/* 레이아웃이 필요한 페이지 */}
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/movie" />
-          <Route path="/drama" />
+          <Route path="/movie" element={<BrowsePage type="MOVIE" />} />
+          <Route path="/drama" element={<BrowsePage type="TV" />} />
           <Route
             path="/ost"
             element={<Navigate to="/?tab=playlist" replace />}
