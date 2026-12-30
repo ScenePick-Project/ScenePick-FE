@@ -33,6 +33,7 @@ export const useCreateReview = (contentId: number) => {
   return useMutation<ReviewCreatedDto, Error, ReviewCreateDto>({
     mutationFn: (body) => createReview(contentId, body),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["content", "ranking"] });
       queryClient.invalidateQueries({
         queryKey: ["reviews", contentId],
       });
@@ -49,6 +50,7 @@ export const useDeleteReview = () => {
   return useMutation<null, Error, number>({
     mutationFn: (reviewId) => deleteReview(reviewId),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["content", "ranking"] });
       queryClient.invalidateQueries({
         queryKey: ["reviews"],
       });

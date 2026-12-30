@@ -8,7 +8,7 @@ const destinations = [
   {
     id: "trending",
     title: "트렌딩",
-    description: "주간 순위와 인기 씬톡",
+    description: "평점 순위와 인기 씬톡",
     background: "bg-[#eeefff] hover:bg-[#e4e6ff]",
     illustration: trending,
   },

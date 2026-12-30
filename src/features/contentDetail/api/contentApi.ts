@@ -12,6 +12,20 @@ export type BrowseContent = Omit<HomeContent, "posterImageUrl"> & {
   posterImageUrl: string | null;
 };
 
+interface RankedContent extends BrowseContent {
+  averageRating: number;
+  ratingCount: number;
+  reviewCount: number;
+  rankingScore: number;
+}
+
+export const getContentRanking = (contentType?: BrowseContent["contentType"]) =>
+  request<RankedContent[]>({
+    method: "GET",
+    url: "/contents/ranking",
+    query: { contentType },
+  });
+
 interface BrowsePage {
   items: BrowseContent[];
   nextCursor: number | null;
